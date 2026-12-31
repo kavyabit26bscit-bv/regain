@@ -86,6 +86,19 @@ class ProfileScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Profile'),
             actions: [
+              IconButton(
+                tooltip: theme.brightness == Brightness.dark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
+                onPressed: () => controller.toggleThemeMode(
+                  currentlyDark: theme.brightness == Brightness.dark,
+                ),
+                icon: Icon(
+                  theme.brightness == Brightness.dark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                ),
+              ),
               if (user != null)
                 IconButton(
                   tooltip: 'Edit name',
@@ -316,6 +329,77 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
+                'Appearance',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            theme.brightness == Brightness.dark
+                                ? Icons.dark_mode_rounded
+                                : Icons.light_mode_rounded,
+                            color: colors.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              theme.brightness == Brightness.dark
+                                  ? 'Dark mode active'
+                                  : 'Light mode active',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const _PaletteDot(color: AppTheme.obsidian),
+                          const SizedBox(width: 5),
+                          const _PaletteDot(color: AppTheme.royalBlue),
+                          const SizedBox(width: 5),
+                          const _PaletteDot(color: AppTheme.pureWhite),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const <ButtonSegment<ThemeMode>>[
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              icon: Icon(Icons.brightness_auto_outlined),
+                              label: Text('Auto'),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              icon: Icon(Icons.light_mode_outlined),
+                              label: Text('Light'),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              icon: Icon(Icons.dark_mode_outlined),
+                              label: Text('Dark'),
+                            ),
+                          ],
+                          selected: <ThemeMode>{controller.themeMode},
+                          onSelectionChanged: (values) =>
+                              controller.setThemeMode(values.first),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
                 'Quick access',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
@@ -535,6 +619,27 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PaletteDot extends StatelessWidget {
+  const _PaletteDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
       ),
     );
   }

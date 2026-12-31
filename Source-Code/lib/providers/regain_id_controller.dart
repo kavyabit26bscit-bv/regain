@@ -413,8 +413,13 @@ class RegainIdController extends ChangeNotifier {
       return;
     }
     _themeMode = mode;
-    notifyListeners();
     await _storage.saveThemeMode(mode);
+    await _recordSaved();
+    notifyListeners();
+  }
+
+  Future<void> toggleThemeMode({required bool currentlyDark}) {
+    return setThemeMode(currentlyDark ? ThemeMode.light : ThemeMode.dark);
   }
 
   Future<RecoveryCase> createCase({

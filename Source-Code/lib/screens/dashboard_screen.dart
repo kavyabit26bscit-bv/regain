@@ -349,6 +349,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(width: 8),
+              IconButton.filledTonal(
+                tooltip: theme.brightness == Brightness.dark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
+                style: IconButton.styleFrom(
+                  backgroundColor: colors.primaryContainer,
+                  foregroundColor: colors.primary,
+                  minimumSize: const Size(42, 42),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: () => widget.controller.toggleThemeMode(
+                  currentlyDark: theme.brightness == Brightness.dark,
+                ),
+                icon: Icon(
+                  theme.brightness == Brightness.dark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 8),
               Stack(
                 clipBehavior: Clip.none,
                 children: [

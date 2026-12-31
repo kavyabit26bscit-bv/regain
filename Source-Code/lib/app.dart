@@ -176,6 +176,8 @@ class _RegainIdAppState extends State<RegainIdApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _controller.themeMode,
+          themeAnimationDuration: const Duration(milliseconds: 280),
+          themeAnimationCurve: Curves.easeInOut,
           home: AnimatedSwitcher(
             duration: const Duration(milliseconds: 420),
             child: activeHome,

@@ -202,11 +202,17 @@ void main() {
       expect(controller.wizardDraft?.platformId, 'snapchat');
       expect(controller.wizardDraft?.stepIndex, 2);
 
+      await controller.toggleThemeMode(currentlyDark: false);
+      expect(controller.themeMode, ThemeMode.dark);
+      await controller.toggleThemeMode(currentlyDark: true);
+      expect(controller.themeMode, ThemeMode.light);
+
       // Verify persistence across a fresh controller instance
       final reloaded = RegainIdController(storageService: StorageService());
       await reloaded.initialize();
       expect(reloaded.wizardDraft?.accountLabel, 'Main Snap');
       expect(reloaded.completedSecurityTips.contains(firstTipId), isTrue);
+      expect(reloaded.themeMode, ThemeMode.light);
       expect(reloaded.lastSavedAt, isNotNull);
 
       await controller.clearWizardDraft();
