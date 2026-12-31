@@ -45,6 +45,22 @@ class SimpleInstruction {
   final String summary;
 }
 
+class SecurityTip {
+  const SecurityTip({
+    required this.id,
+    required this.title,
+    required this.summary,
+    required this.category,
+    required this.impact,
+  });
+
+  final String id;
+  final String title;
+  final String summary;
+  final String category;
+  final String impact;
+}
+
 class ProblemQuickGuide {
   const ProblemQuickGuide({
     required this.steps,
@@ -644,6 +660,73 @@ Best regards,
         'On Apple and Google recovery holds, avoid signing in elsewhere until notified.',
         'Set a calm follow-up note with the exact date the timer expires.',
       ],
+    ),
+  ];
+
+  static const List<SecurityTip> securityTips = <SecurityTip>[
+    SecurityTip(
+      id: 'tip_2fa_app',
+      title: 'Use passkeys or an authenticator app',
+      summary:
+          'Prefer passkeys or TOTP apps over SMS codes—they protect you even if an attacker hijacks your phone number.',
+      category: 'Authentication',
+      impact: 'High impact',
+    ),
+    SecurityTip(
+      id: 'tip_unique_passwords',
+      title: 'Never reuse passwords across apps',
+      summary:
+          'Use a unique 14+ character passphrase for every account and store them inside a trusted password manager.',
+      category: 'Passwords',
+      impact: 'High impact',
+    ),
+    SecurityTip(
+      id: 'tip_backup_codes',
+      title: 'Save offline 2FA backup codes',
+      summary:
+          'Print or store encrypted recovery codes offline so losing your phone never locks you out of email or banking.',
+      category: 'Recovery',
+      impact: 'High impact',
+    ),
+    SecurityTip(
+      id: 'tip_check_urls',
+      title: 'Verify official domains before login',
+      summary:
+          'Check spelling character by character for lookalike phishing links like g00gle, paypa1, or fake support DMs.',
+      category: 'Phishing',
+      impact: 'Critical',
+    ),
+    SecurityTip(
+      id: 'tip_carrier_pin',
+      title: 'Set a SIM / carrier port-out PIN',
+      summary:
+          'Contact your mobile carrier to enable a transfer lock PIN so nobody can swap your number to another SIM.',
+      category: 'Mobile',
+      impact: 'High impact',
+    ),
+    SecurityTip(
+      id: 'tip_email_filters',
+      title: 'Audit email forwarding & filters',
+      summary:
+          'Check your email settings for unknown forwarding addresses or rules that auto-delete security alert messages.',
+      category: 'Email',
+      impact: 'High impact',
+    ),
+    SecurityTip(
+      id: 'tip_audit_sessions',
+      title: 'Review active sessions every 90 days',
+      summary:
+          'Sign out old phones, shared PCs, and revoke third-party apps that no longer need access to your profile.',
+      category: 'Privacy',
+      impact: 'Medium impact',
+    ),
+    SecurityTip(
+      id: 'tip_update_recovery',
+      title: 'Keep recovery email & phone current',
+      summary:
+          'Replace old school/work emails and expired phone numbers before you actually need an urgent password reset.',
+      category: 'Recovery',
+      impact: 'Medium impact',
     ),
   ];
 

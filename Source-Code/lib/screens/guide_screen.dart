@@ -146,6 +146,36 @@ class _GuideScreenState extends State<GuideScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.primaryContainer,
+                child: Icon(
+                  Icons.tips_and_updates_outlined,
+                  color: colors.primary,
+                ),
+              ),
+              title: Text(
+                'Account Security Tips',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              subtitle: Text(
+                '${widget.controller.completedSecurityTips.length} of ${RecoveryTemplates.securityTips.length} protection habits enabled',
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: colors.primary,
+              ),
+              onTap: () => AppRoutes.openSecurityTips(
+                context,
+                controller: widget.controller,
+              ),
+            ),
+          ),
           const SizedBox(height: 18),
           Text(
             'Playbook & safety',

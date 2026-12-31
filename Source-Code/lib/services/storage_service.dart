@@ -61,6 +61,20 @@ class StorageService {
     await prefs.setBool(AppConstants.storageOnboardingKey, completed);
   }
 
+  Future<Set<String>> loadCompletedSecurityTips() async {
+    final prefs = await _prefs();
+    final list = prefs.getStringList(AppConstants.storageSecurityTipsKey);
+    return list?.toSet() ?? <String>{};
+  }
+
+  Future<void> saveCompletedSecurityTips(Set<String> tipIds) async {
+    final prefs = await _prefs();
+    await prefs.setStringList(
+      AppConstants.storageSecurityTipsKey,
+      tipIds.toList(),
+    );
+  }
+
   Future<ThemeMode> loadThemeMode() async {
     final prefs = await _prefs();
     final raw = prefs.getString(AppConstants.storageThemeModeKey);

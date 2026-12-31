@@ -171,6 +171,11 @@ void main() {
       await controller.updateStatus(created.id, CaseStatus.waiting);
       expect(controller.findCaseById(created.id)?.status, CaseStatus.waiting);
 
+      final firstTipId = RecoveryTemplates.securityTips.first.id;
+      await controller.toggleSecurityTip(firstTipId);
+      expect(controller.completedSecurityTips.contains(firstTipId), isTrue);
+      expect(controller.securityScore, greaterThan(0));
+
       await controller.deleteCase(created.id);
       expect(controller.findCaseById(created.id), isNull);
     });

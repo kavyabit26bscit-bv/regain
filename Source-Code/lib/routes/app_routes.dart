@@ -6,6 +6,7 @@ import '../providers/regain_id_controller.dart';
 import '../screens/case_detail_screen.dart';
 import '../screens/official_links_screen.dart';
 import '../screens/problem_instructions_screen.dart';
+import '../screens/security_tips_screen.dart';
 
 abstract final class AppRoutes {
   static Future<void> openCaseDetail(
@@ -47,6 +48,17 @@ abstract final class AppRoutes {
         builder: (_) => OfficialLinksScreen(
           onStartRecovery: onStartRecovery,
         ),
+      ),
+    );
+  }
+
+  static Future<void> openSecurityTips(
+    BuildContext context, {
+    required RegainIdController controller,
+  }) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SecurityTipsScreen(controller: controller),
       ),
     );
   }

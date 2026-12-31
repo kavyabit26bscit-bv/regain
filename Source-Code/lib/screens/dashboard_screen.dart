@@ -918,6 +918,75 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             const SizedBox(height: 10),
+            // Daily Security Tip Highlight Card
+            Builder(
+              builder: (context) {
+                final tipIndex = DateTime.now().day %
+                    RecoveryTemplates.securityTips.length;
+                final tip = RecoveryTemplates.securityTips[tipIndex];
+                return Card(
+                  color: colors.primaryContainer.withValues(alpha: 0.65),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(
+                      color: colors.primary.withValues(alpha: 0.22),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.shield_outlined,
+                              size: 19,
+                              color: colors.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Security tip: ${tip.title}',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          tip.summary,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            height: 1.38,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () => AppRoutes.openSecurityTips(
+                              context,
+                              controller: widget.controller,
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 16,
+                            ),
+                            label: Text(
+                              'View all ${RecoveryTemplates.securityTips.length} tips',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(

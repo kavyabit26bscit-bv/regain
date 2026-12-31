@@ -22,6 +22,7 @@ class RegainIdController extends ChangeNotifier {
   final AuthService _auth;
 
   final List<RecoveryCase> _cases = <RecoveryCase>[];
+  final Set<String> _completedSecurityTips = <String>{};
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasCompletedOnboarding = false;
   UserAccount? _currentUser;
@@ -41,6 +42,17 @@ class RegainIdController extends ChangeNotifier {
   bool get isAuthenticated => _currentUser != null || _isGuestMode;
 
   bool get isLoaded => _isLoaded;
+
+  Set<String> get completedSecurityTips =>
+      Set<String>.unmodifiable(_completedSecurityTips);
+
+  double get securityScore {
+    final total = RecoveryTemplates.securityTips.length;
+    if (total == 0) {
+      return 0;
+    }
+    return _completedSecurityTips.length / total;
+  }
 
   int get activeCasesCount =>
       _cases.where((item) => item.status != CaseStatus.recovered).length;
@@ -86,6 +98,10 @@ class RegainIdController extends ChangeNotifier {
   Future<void> initialize() async {
     _themeMode = await _storage.loadThemeMode();
     _hasCompletedOnboarding = await _storage.hasCompletedOnboarding();
+    final savedTips = await _storage.loadCompletedSecurityTips();
+    _completedSecurityTips
+      ..clear()
+      ..addAll(savedTips);
     _currentUser = await _auth.loadActiveAccount();
     _isGuestMode = _currentUser == null && await _auth.isGuestMode();
     final storedCases = await _storage.loadCases();
@@ -180,6 +196,16 @@ class RegainIdController extends ChangeNotifier {
     _hasCompletedOnboarding = false;
     notifyListeners();
     await _storage.setOnboardingCompleted(false);
+  }
+
+  Future<void> toggleSecurityTip(String tipId) async {
+    if (_completedSecurityTips.contains(tipId)) {
+      _completedSecurityTips.remove(tipId);
+    } else {
+      _completedSecurityTips.add(tipId);
+    }
+    notifyListeners();
+    await _storage.saveCompletedSecurityTips(_completedSecurityTips);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
