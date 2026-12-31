@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../data/platform_catalog.dart';
+import '../models/lock_reason.dart';
 import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
 import '../providers/regain_id_controller.dart';
@@ -17,6 +18,7 @@ class DashboardScreen extends StatefulWidget {
     required this.controller,
     required this.onStartRecovery,
     required this.onPlatformTap,
+    required this.onProblemTap,
     required this.onCategoryTap,
     required this.onOpenCases,
   });
@@ -24,6 +26,7 @@ class DashboardScreen extends StatefulWidget {
   final RegainIdController controller;
   final VoidCallback onStartRecovery;
   final ValueChanged<PlatformTemplate> onPlatformTap;
+  final ValueChanged<LockReason> onProblemTap;
   final ValueChanged<PlatformCategory> onCategoryTap;
   final VoidCallback onOpenCases;
 
@@ -489,6 +492,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
             ),
             const SizedBox(height: 22),
+            // Common Account Problems
+            Text(
+              'Common account problems',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ...[
+              (LockReason.forgotPassword, AppTheme.royalBlue),
+              (LockReason.compromisedAccount, AppTheme.danger),
+              (LockReason.lockedAccount, AppTheme.warning),
+            ].map((entry) {
+              final reason = entry.$1;
+              final accent = entry.$2;
+              final isDark = theme.brightness == Brightness.dark;
+              final fg = isDark
+                  ? Color.lerp(accent, Colors.white, 0.35)!
+                  : accent;
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  onTap: () => widget.onProblemTap(reason),
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: isDark ? 0.22 : 0.11),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(reason.icon, color: fg, size: 22),
+                  ),
+                  title: Text(
+                    reason.label,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: Text(
+                    reason.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                    color: colors.primary,
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: 14),
             // More Platforms Strip
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

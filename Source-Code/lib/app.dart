@@ -36,6 +36,7 @@ class _RegainIdAppState extends State<RegainIdApp> {
   int _selectedIndex = 0;
   String? _preselectedCategoryId;
   String? _preselectedPlatformId;
+  String? _preselectedReasonId;
 
   @override
   void initState() {
@@ -56,10 +57,15 @@ class _RegainIdAppState extends State<RegainIdApp> {
     super.dispose();
   }
 
-  void _openRecoveryWizard({String? categoryId, String? platformId}) {
+  void _openRecoveryWizard({
+    String? categoryId,
+    String? platformId,
+    String? reasonId,
+  }) {
     setState(() {
       _preselectedCategoryId = categoryId;
       _preselectedPlatformId = platformId;
+      _preselectedReasonId = reasonId;
       _selectedIndex = 1;
     });
   }
@@ -75,6 +81,8 @@ class _RegainIdAppState extends State<RegainIdApp> {
             onStartRecovery: () => _openRecoveryWizard(),
             onPlatformTap: (platform) =>
                 _openRecoveryWizard(platformId: platform.id),
+            onProblemTap: (reason) =>
+                _openRecoveryWizard(reasonId: reason.name),
             onCategoryTap: (category) =>
                 _openRecoveryWizard(categoryId: category.name),
             onOpenCases: () => setState(() => _selectedIndex = 2),
@@ -83,9 +91,11 @@ class _RegainIdAppState extends State<RegainIdApp> {
             controller: _controller,
             initialCategoryId: _preselectedCategoryId,
             initialPlatformId: _preselectedPlatformId,
+            initialReasonId: _preselectedReasonId,
             onCaseCreated: () => setState(() {
               _preselectedCategoryId = null;
               _preselectedPlatformId = null;
+              _preselectedReasonId = null;
               _selectedIndex = 2;
             }),
           ),

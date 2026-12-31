@@ -17,12 +17,14 @@ class RecoveryWizardScreen extends StatefulWidget {
     required this.onCaseCreated,
     this.initialCategoryId,
     this.initialPlatformId,
+    this.initialReasonId,
   });
 
   final RegainIdController controller;
   final VoidCallback onCaseCreated;
   final String? initialCategoryId;
   final String? initialPlatformId;
+  final String? initialReasonId;
 
   @override
   State<RecoveryWizardScreen> createState() => _RecoveryWizardScreenState();
@@ -54,7 +56,9 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
     if ((widget.initialCategoryId != oldWidget.initialCategoryId &&
             widget.initialCategoryId != null) ||
         (widget.initialPlatformId != oldWidget.initialPlatformId &&
-            widget.initialPlatformId != null)) {
+            widget.initialPlatformId != null) ||
+        (widget.initialReasonId != oldWidget.initialReasonId &&
+            widget.initialReasonId != null)) {
       setState(() {
         _stepIndex = widget.initialPlatformId != null ? 1 : 0;
         _applyInitialSelections();
@@ -70,6 +74,9 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
     }
     if (widget.initialPlatformId != null) {
       _selectedPlatform = PlatformCatalog.byId(widget.initialPlatformId!);
+    }
+    if (widget.initialReasonId != null) {
+      _selectedReason = LockReason.fromName(widget.initialReasonId);
     }
   }
 
@@ -107,6 +114,7 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
       _selectedUrgency = switch (_selectedReason) {
         LockReason.compromisedAccount => CaseUrgency.critical,
         LockReason.lostTwoFactor ||
+        LockReason.lockedAccount ||
         LockReason.disabledAppeal ||
         LockReason.lostDeviceOrSim =>
           CaseUrgency.high,

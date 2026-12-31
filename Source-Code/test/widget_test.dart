@@ -32,6 +32,28 @@ void main() {
       );
     });
 
+    test('builds tailored steps for locked account', () {
+      final platform = PlatformCatalog.byId('snapchat');
+      final steps = RecoveryTemplates.buildSteps(
+        platform: platform,
+        reason: LockReason.lockedAccount,
+        availableMethods: const <String>['Recovery Email'],
+      );
+
+      expect(
+        steps.any((step) => step.title.toLowerCase().contains('cooldown')),
+        isTrue,
+      );
+      final draft = RecoveryTemplates.buildAppealDraft(
+        platformName: 'Snapchat',
+        accountLabel: 'Main Snap',
+        maskedHint: '@my***snap',
+        reason: LockReason.lockedAccount,
+        availableMethods: const <String>['Recovery Email'],
+      );
+      expect(draft, contains('currently locked'));
+    });
+
     test('builds appeal draft containing platform and masked hint', () {
       final draft = RecoveryTemplates.buildAppealDraft(
         platformName: 'GitHub',
@@ -219,6 +241,9 @@ void main() {
     expect(find.text('Facebook'), findsOneWidget);
     expect(find.text('WhatsApp'), findsOneWidget);
     expect(find.text('Snapchat'), findsOneWidget);
+    expect(find.text('Forgotten password'), findsOneWidget);
+    expect(find.text('Hacked account'), findsOneWidget);
+    expect(find.text('Locked account'), findsOneWidget);
     expect(PlatformCatalog.byId('snapchat').officialDomain, 'accounts.snapchat.com');
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Recover'), findsOneWidget);

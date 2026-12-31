@@ -2,11 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 enum LockReason {
   forgotPassword(
-    label: 'Forgot password',
+    label: 'Forgotten password',
     shortLabel: 'Password',
     description: 'Cannot remember password or reset email loop is failing.',
     recommendedUrgency: 'Normal',
     icon: Icons.password_outlined,
+  ),
+  compromisedAccount(
+    label: 'Hacked account',
+    shortLabel: 'Hacked',
+    description: 'Unrecognized logins, changed email/phone, or takeover.',
+    recommendedUrgency: 'Critical',
+    icon: Icons.gpp_bad_outlined,
+  ),
+  lockedAccount(
+    label: 'Locked account',
+    shortLabel: 'Locked',
+    description: 'Temporarily or repeatedly locked after failed attempts or security hold.',
+    recommendedUrgency: 'High',
+    icon: Icons.lock_clock_outlined,
   ),
   lostTwoFactor(
     label: 'Lost 2FA / Authenticator',
@@ -14,13 +28,6 @@ enum LockReason {
     description: 'No access to authenticator app, SMS code, or security key.',
     recommendedUrgency: 'High',
     icon: Icons.phonelink_lock_outlined,
-  ),
-  compromisedAccount(
-    label: 'Hacked or suspicious activity',
-    shortLabel: 'Hacked',
-    description: 'Unrecognized logins, changed email/phone, or sudden lockout.',
-    recommendedUrgency: 'Critical',
-    icon: Icons.gpp_bad_outlined,
   ),
   disabledAppeal(
     label: 'Disabled or suspended',

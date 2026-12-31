@@ -120,6 +120,24 @@ abstract final class RecoveryTemplates {
       );
     }
 
+    if (reason == LockReason.lockedAccount) {
+      addStep(
+        title: 'Pause login retries and check cooldown timer',
+        description:
+            'Stop entering passwords or requesting OTPs immediately so the automated security lock does not extend.',
+        tip: 'Note the exact lockout message and wait time shown on screen in Case Notes.',
+        minutes: 3,
+        isCritical: true,
+      );
+      addStep(
+        title: 'Retry from a recognized device and Wi-Fi',
+        description:
+            'Turn off VPNs or proxy apps and sign in using the device/network where you normally use ${platform.name}.',
+        tip: 'New IP locations often trigger repeated automated lockouts.',
+        minutes: 4,
+      );
+    }
+
     if (reason == LockReason.forgotPassword) {
       addStep(
         title: 'Verify browser autofill & password manager',
@@ -224,6 +242,8 @@ abstract final class RecoveryTemplates {
         'I still control my credentials, but I have lost access to my two-factor authentication method and need assistance verifying my identity to reset 2FA.',
       LockReason.compromisedAccount =>
         'I believe my account was accessed without authorization and my login or recovery details may have been altered.',
+      LockReason.lockedAccount =>
+        'My account is currently locked due to a security hold or repeated sign-in attempts. I am the rightful owner and need help unlocking access safely.',
       LockReason.disabledAppeal =>
         'My account was recently locked/disabled unexpectedly. I respectfully request a manual review because I rely on this account for legitimate personal/work use.',
       LockReason.lostDeviceOrSim =>
