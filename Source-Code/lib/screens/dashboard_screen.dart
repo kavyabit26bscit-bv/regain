@@ -7,6 +7,7 @@ import '../providers/regain_id_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/case_card.dart';
+import '../widgets/regain_id_logo.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -38,30 +39,7 @@ class DashboardScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppTheme.obsidian, AppTheme.royalBlue],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.royalBlue.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.verified_user_rounded,
-                  color: AppTheme.pureWhite,
-                  size: 23,
-                ),
-              ),
+              const RegainIdLogo(size: 44, showGlow: false),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

@@ -97,12 +97,27 @@ void main() {
     });
   });
 
-  testWidgets('RegainID app shell renders all four navigation destinations',
+  testWidgets('RegainID splash screen transitions to app shell',
       (tester) async {
     final controller = RegainIdController(storageService: StorageService());
     await controller.initialize();
 
     await tester.pumpWidget(RegainIdApp(controller: controller));
+    expect(find.text('Recover locked accounts safely'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 2300));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('RegainID app shell renders all four navigation destinations',
+      (tester) async {
+    final controller = RegainIdController(storageService: StorageService());
+    await controller.initialize();
+
+    await tester.pumpWidget(
+      RegainIdApp(controller: controller, showSplash: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('RegainID'), findsOneWidget);

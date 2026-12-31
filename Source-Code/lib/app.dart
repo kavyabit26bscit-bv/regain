@@ -6,12 +6,18 @@ import 'screens/cases_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/recovery_wizard_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 class RegainIdApp extends StatefulWidget {
-  const RegainIdApp({super.key, this.controller});
+  const RegainIdApp({
+    super.key,
+    this.controller,
+    this.showSplash = true,
+  });
 
   final RegainIdController? controller;
+  final bool showSplash;
 
   @override
   State<RegainIdApp> createState() => _RegainIdAppState();
@@ -20,6 +26,7 @@ class RegainIdApp extends StatefulWidget {
 class _RegainIdAppState extends State<RegainIdApp> {
   late final RegainIdController _controller;
   late final bool _ownsController;
+  late bool _showingSplash;
   int _selectedIndex = 0;
   String? _preselectedCategoryId;
 
@@ -28,6 +35,7 @@ class _RegainIdAppState extends State<RegainIdApp> {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? RegainIdController();
+    _showingSplash = widget.showSplash;
     if (!_controller.isLoaded) {
       _controller.initialize();
     }
@@ -81,34 +89,48 @@ class _RegainIdAppState extends State<RegainIdApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _controller.themeMode,
-          home: Scaffold(
-            body: IndexedStack(index: _selectedIndex, children: pages),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-              destinations: const <NavigationDestination>[
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.add_moderator_outlined),
-                  selectedIcon: Icon(Icons.add_moderator_rounded),
-                  label: 'Recover',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.folder_outlined),
-                  selectedIcon: Icon(Icons.folder_rounded),
-                  label: 'Cases',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book_rounded),
-                  label: 'Guide',
-                ),
-              ],
-            ),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 420),
+            child: _showingSplash
+                ? SplashScreen(
+                    key: const ValueKey<String>('splash'),
+                    onFinished: () {
+                      if (mounted) {
+                        setState(() => _showingSplash = false);
+                      }
+                    },
+                  )
+                : Scaffold(
+                    key: const ValueKey<String>('shell'),
+                    body: IndexedStack(index: _selectedIndex, children: pages),
+                    bottomNavigationBar: NavigationBar(
+                      selectedIndex: _selectedIndex,
+                      onDestinationSelected: (index) =>
+                          setState(() => _selectedIndex = index),
+                      destinations: const <NavigationDestination>[
+                        NavigationDestination(
+                          icon: Icon(Icons.home_outlined),
+                          selectedIcon: Icon(Icons.home_rounded),
+                          label: 'Home',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.add_moderator_outlined),
+                          selectedIcon: Icon(Icons.add_moderator_rounded),
+                          label: 'Recover',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.folder_outlined),
+                          selectedIcon: Icon(Icons.folder_rounded),
+                          label: 'Cases',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.menu_book_outlined),
+                          selectedIcon: Icon(Icons.menu_book_rounded),
+                          label: 'Guide',
+                        ),
+                      ],
+                    ),
+                  ),
           ),
         );
       },
