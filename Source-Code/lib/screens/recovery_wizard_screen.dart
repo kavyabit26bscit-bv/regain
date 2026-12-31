@@ -399,7 +399,21 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
           'RegainID tailors your checklist and support appeal draft to match this scenario.',
           style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => AppRoutes.openProblemInstructions(
+              context,
+              reason: _selectedReason,
+              onStartRecovery: (chosen) =>
+                  setState(() => _selectedReason = chosen),
+            ),
+            icon: const Icon(Icons.menu_book_outlined, size: 17),
+            label: Text('View simple steps for ${_selectedReason.shortLabel}'),
+          ),
+        ),
+        const SizedBox(height: 8),
         ...LockReason.values.map((reason) {
           final isSelected = _selectedReason == reason;
           return Padding(

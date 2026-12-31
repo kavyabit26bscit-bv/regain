@@ -54,6 +54,15 @@ void main() {
       expect(draft, contains('currently locked'));
     });
 
+    test('provides simple recovery instructions for every lock reason', () {
+      for (final reason in LockReason.values) {
+        final guide = RecoveryTemplates.simpleGuideFor(reason);
+        expect(guide.steps.length, greaterThanOrEqualTo(4));
+        expect(guide.quickTip, isNotEmpty);
+        expect(guide.estimatedTime, isNotEmpty);
+      }
+    });
+
     test('builds appeal draft containing platform and masked hint', () {
       final draft = RecoveryTemplates.buildAppealDraft(
         platformName: 'GitHub',

@@ -35,7 +35,195 @@ class AppealTemplateItem {
   final String body;
 }
 
+class SimpleInstruction {
+  const SimpleInstruction({
+    required this.title,
+    required this.summary,
+  });
+
+  final String title;
+  final String summary;
+}
+
+class ProblemQuickGuide {
+  const ProblemQuickGuide({
+    required this.steps,
+    required this.quickTip,
+    required this.estimatedTime,
+  });
+
+  final List<SimpleInstruction> steps;
+  final String quickTip;
+  final String estimatedTime;
+}
+
 abstract final class RecoveryTemplates {
+  static ProblemQuickGuide simpleGuideFor(LockReason reason) {
+    return switch (reason) {
+      LockReason.forgotPassword => const ProblemQuickGuide(
+          estimatedTime: '5-10 min',
+          quickTip:
+              'Avoid guessing passwords more than 3 times so you do not trigger an extra lockout timer.',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Check saved passwords first',
+              summary: 'Look in your browser autofill or phone password manager before resetting.',
+            ),
+            SimpleInstruction(
+              title: 'Open the official reset page',
+              summary: 'Type the platform address directly and tap "Forgot password".',
+            ),
+            SimpleInstruction(
+              title: 'Use your recovery email or phone',
+              summary: 'Check Inbox, Spam, and Promotions for the one-time reset link or code.',
+            ),
+            SimpleInstruction(
+              title: 'Create a fresh strong password',
+              summary: 'Pick a unique passphrase you do not use on any other website.',
+            ),
+          ],
+        ),
+      LockReason.compromisedAccount => const ProblemQuickGuide(
+          estimatedTime: '15-25 min',
+          quickTip:
+              'Recover your main email account first—attackers often use it to block password resets.',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Move to a clean device',
+              summary: 'Use a trusted phone or computer without suspicious apps or extensions.',
+            ),
+            SimpleInstruction(
+              title: 'Undo unauthorized email changes',
+              summary: 'Search your inbox for "email changed" alerts and tap "Not me" immediately.',
+            ),
+            SimpleInstruction(
+              title: 'Secure your email and change passwords',
+              summary: 'Update passwords and sign out of all unknown active sessions.',
+            ),
+            SimpleInstruction(
+              title: 'Report account takeover officially',
+              summary: 'Use the platform hacked-account form and save your ticket number.',
+            ),
+          ],
+        ),
+      LockReason.lockedAccount => const ProblemQuickGuide(
+          estimatedTime: '10-15 min (+ cooldown)',
+          quickTip:
+              'Repeatedly requesting SMS codes resets the cooldown timer and keeps you locked out longer.',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Stop trying to log in',
+              summary: 'Read the exact lockout message and note how long you need to wait.',
+            ),
+            SimpleInstruction(
+              title: 'Turn off VPN or proxy apps',
+              summary: 'Switch to your normal home Wi-Fi and a device you previously used.',
+            ),
+            SimpleInstruction(
+              title: 'Complete the security check once',
+              summary: 'Follow the official prompt (email code, CAPTCHA, or ID check) after cooldown.',
+            ),
+            SimpleInstruction(
+              title: 'Save a follow-up reminder',
+              summary: 'Log the unlock time in RegainID Case Notes before submitting an appeal.',
+            ),
+          ],
+        ),
+      LockReason.lostTwoFactor => const ProblemQuickGuide(
+          estimatedTime: '10-20 min',
+          quickTip:
+              'Search your laptop downloads or cloud notes for "backup_codes" or "recovery-codes".',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Look for saved backup codes',
+              summary: 'Check printed sheets, password vaults, or text files from when you enabled 2FA.',
+            ),
+            SimpleInstruction(
+              title: 'Check already signed-in devices',
+              summary: 'An old laptop, tablet, or browser may still let you approve a prompt.',
+            ),
+            SimpleInstruction(
+              title: 'Request an official 2FA reset',
+              summary: 'Choose "Try another way" to submit identity proof through the official portal.',
+            ),
+            SimpleInstruction(
+              title: 'Save new backup codes immediately',
+              summary: 'Once access returns, store fresh offline recovery codes in a safe place.',
+            ),
+          ],
+        ),
+      LockReason.disabledAppeal => const ProblemQuickGuide(
+          estimatedTime: '15 min (+ review wait)',
+          quickTip:
+              'Send one polite, clear appeal—multiple duplicate tickets can slow down review.',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Read the exact reason notice',
+              summary: 'Take a screenshot of the disabled message (hide any passwords or codes).',
+            ),
+            SimpleInstruction(
+              title: 'Gather calm ownership proof',
+              summary: 'Prepare your signup email, full name, and ID only if requested officially.',
+            ),
+            SimpleInstruction(
+              title: 'Use the appeal template',
+              summary: 'Copy a polite message explaining you use the account legitimately.',
+            ),
+            SimpleInstruction(
+              title: 'Track your ticket wait time',
+              summary: 'Record the ticket ID in RegainID and reply only to the official email thread.',
+            ),
+          ],
+        ),
+      LockReason.lostDeviceOrSim => const ProblemQuickGuide(
+          estimatedTime: '20-40 min',
+          quickTip:
+              'Contact your mobile carrier right away so nobody else can reuse your old SIM for SMS codes.',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Freeze or replace your SIM',
+              summary: 'Ask your carrier to deactivate the lost SIM and issue a replacement on the same number.',
+            ),
+            SimpleInstruction(
+              title: 'Use email or backup codes temporarily',
+              summary: 'Switch to "Try another way" during sign-in if email or trusted devices work.',
+            ),
+            SimpleInstruction(
+              title: 'Sign out the lost phone remotely',
+              summary: 'Remove the missing device from active sessions once you are back in.',
+            ),
+            SimpleInstruction(
+              title: 'Move 2FA to an authenticator app',
+              summary: 'After recovery, avoid relying only on SMS codes for important accounts.',
+            ),
+          ],
+        ),
+      LockReason.usernameNotFound => const ProblemQuickGuide(
+          estimatedTime: '5-12 min',
+          quickTip:
+              'Check old welcome emails or receipts across every Gmail, Outlook, or work inbox you own.',
+          steps: <SimpleInstruction>[
+            SimpleInstruction(
+              title: 'Search all email inboxes',
+              summary: 'Look for the platform name to find your exact signup email or @username.',
+            ),
+            SimpleInstruction(
+              title: 'Check spelling and alternate aliases',
+              summary: 'Verify dots, typos, phone country codes, or school/work domains.',
+            ),
+            SimpleInstruction(
+              title: 'Use "Find my account" tools',
+              summary: 'Most platforms let you search by linked phone number or recovery email.',
+            ),
+            SimpleInstruction(
+              title: 'Check for takeover notices',
+              summary: 'If your login disappeared suddenly, follow the hacked-account instructions.',
+            ),
+          ],
+        ),
+    };
+  }
+
   static List<RecoveryStep> buildSteps({
     required PlatformTemplate platform,
     required LockReason reason,

@@ -515,7 +515,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 margin: const EdgeInsets.only(bottom: 10),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  onTap: () => widget.onProblemTap(reason),
+                  onTap: () => AppRoutes.openProblemInstructions(
+                    context,
+                    reason: reason,
+                    onStartRecovery: widget.onProblemTap,
+                  ),
                   leading: Container(
                     width: 42,
                     height: 42,
