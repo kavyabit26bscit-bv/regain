@@ -1,13 +1,126 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:regainid/app.dart';
+import 'package:regainid/data/platform_catalog.dart';
+import 'package:regainid/data/recovery_templates.dart';
+import 'package:regainid/models/lock_reason.dart';
+import 'package:regainid/models/recovery_case.dart';
+import 'package:regainid/providers/regain_id_controller.dart';
+import 'package:regainid/services/storage_service.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  group('RecoveryTemplates', () {
+    test('builds tailored steps for compromised account', () {
+      final platform = PlatformCatalog.byId('google');
+      final steps = RecoveryTemplates.buildSteps(
+        platform: platform,
+        reason: LockReason.compromisedAccount,
+        availableMethods: const <String>['Recovery Email', 'Recovery Phone'],
+      );
+
+      expect(steps.length, greaterThanOrEqualTo(6));
+      expect(steps.first.isCritical, isTrue);
+      expect(
+        steps.any((step) => step.title.toLowerCase().contains('device safety')),
+        isTrue,
+      );
+    });
+
+    test('builds appeal draft containing platform and masked hint', () {
+      final draft = RecoveryTemplates.buildAppealDraft(
+        platformName: 'GitHub',
+        accountLabel: 'Work Dev',
+        maskedHint: 'k***@example.com',
+        reason: LockReason.lostTwoFactor,
+        availableMethods: const <String>['Recovery Email'],
+      );
+
+      expect(draft, contains('GitHub'));
+      expect(draft, contains('Work Dev'));
+      expect(draft, contains('k***@example.com'));
+      expect(draft, contains('two-factor authentication'));
+    });
+  });
+
+  group('RegainIdController', () {
+    test('seeds sample cases and supports create/toggle/note/delete', () async {
+      final controller = RegainIdController(storageService: StorageService());
+      await controller.initialize();
+      expect(controller.cases.length, 2);
+
+      final created = await controller.createCase(
+        platform: PlatformCatalog.byId('github'),
+        accountLabel: 'OSS Account',
+        maskedHint: 'd***@github.com',
+        lockReason: LockReason.lostTwoFactor,
+        urgency: CaseUrgency.high,
+        availableMethods: const <String>['Recovery Email'],
+      );
+
+      expect(controller.cases.length, 3);
+      expect(created.completedStepsCount, 0);
+
+      await controller.toggleStep(created.id, created.steps.first.id);
+      expect(controller.findCaseById(created.id)?.completedStepsCount, 1);
+
+      await controller.addNote(created.id, 'Submitted ticket #12345');
+      expect(
+        controller.findCaseById(created.id)?.notes.first.text,
+        'Submitted ticket #12345',
+      );
+
+      await controller.updateStatus(created.id, CaseStatus.waiting);
+      expect(controller.findCaseById(created.id)?.status, CaseStatus.waiting);
+
+      await controller.deleteCase(created.id);
+      expect(controller.findCaseById(created.id), isNull);
+    });
+
+    test('serializes and deserializes RecoveryCase cleanly', () async {
+      final controller = RegainIdController(storageService: StorageService());
+      await controller.initialize();
+      final sample = controller.cases.first;
+
+      final json = sample.toJson();
+      final restored = RecoveryCase.fromJson(json);
+
+      expect(restored.id, sample.id);
+      expect(restored.platformName, sample.platformName);
+      expect(restored.lockReason, sample.lockReason);
+      expect(restored.steps.length, sample.steps.length);
+      expect(restored.notes.length, sample.notes.length);
+    });
+  });
+
+  testWidgets('RegainID app shell renders all four navigation destinations',
+      (tester) async {
+    final controller = RegainIdController(storageService: StorageService());
+    await controller.initialize();
+
+    await tester.pumpWidget(RegainIdApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('RegainID'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Recover'), findsOneWidget);
+    expect(find.text('Cases'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
+
+    await tester.tap(find.text('Recover'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start Recovery'), findsOneWidget);
+
+    await tester.tap(find.text('Cases'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recovery Cases'), findsOneWidget);
+
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recovery Guide'), findsOneWidget);
   });
 }

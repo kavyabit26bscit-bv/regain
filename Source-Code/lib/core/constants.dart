@@ -1,0 +1,25 @@
+abstract final class AppConstants {
+  static const String appName = 'RegainID';
+  static const String appTagline = 'Guided locked-account recovery assistant';
+  static const String appVersion = '1.0.0';
+  static const String packageId = 'com.example.regainid';
+
+  static const String storageCasesKey = 'regainid.cases.v1';
+  static const String storageThemeModeKey = 'regainid.theme_mode.v1';
+  static const String storageSeededKey = 'regainid.seeded.v1';
+
+  static const String privacyNotice =
+      'RegainID works offline and stores only recovery checklists, masked hints, '
+      'and case notes on this device. Never enter real passwords, OTP codes, PINs, '
+      'or backup keys into any field.';
+
+  static const List<String> recoveryMethods = <String>[
+    'Recovery Email',
+    'Recovery Phone',
+    'Backup Codes',
+    'Trusted Device',
+    'Authenticator App',
+    'Government ID',
+    'Original Billing Proof',
+  ];
+}

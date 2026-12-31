@@ -1,0 +1,370 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/platform_catalog.dart';
+import '../data/recovery_templates.dart';
+import '../models/lock_reason.dart';
+import '../models/platform_template.dart';
+import '../models/recovery_case.dart';
+import '../models/recovery_note.dart';
+import '../services/storage_service.dart';
+import '../utils/id_generator.dart';
+
+class RegainIdController extends ChangeNotifier {
+  RegainIdController({StorageService? storageService})
+      : _storage = storageService ?? StorageService();
+
+  final StorageService _storage;
+
+  final List<RecoveryCase> _cases = <RecoveryCase>[];
+  ThemeMode _themeMode = ThemeMode.system;
+  bool _isLoaded = false;
+
+  List<RecoveryCase> get cases => List<RecoveryCase>.unmodifiable(_cases);
+
+  ThemeMode get themeMode => _themeMode;
+
+  bool get isLoaded => _isLoaded;
+
+  int get activeCasesCount =>
+      _cases.where((item) => item.status != CaseStatus.recovered).length;
+
+  int get recoveredCasesCount =>
+      _cases.where((item) => item.status == CaseStatus.recovered).length;
+
+  int get urgentCasesCount => _cases
+      .where(
+        (item) =>
+            item.status != CaseStatus.recovered &&
+            (item.urgency == CaseUrgency.critical || item.urgency == CaseUrgency.high),
+      )
+      .length;
+
+  double get overallProgress {
+    if (_cases.isEmpty) {
+      return 0;
+    }
+    final total = _cases.fold<double>(0, (sum, item) => sum + item.progress);
+    return total / _cases.length;
+  }
+
+  RecoveryCase? findCaseById(String id) {
+    for (final item in _cases) {
+      if (item.id == id) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  Future<void> initialize() async {
+    _themeMode = await _storage.loadThemeMode();
+    final storedCases = await _storage.loadCases();
+    final alreadySeeded = await _storage.isSeeded();
+
+    _cases
+      ..clear()
+      ..addAll(storedCases);
+
+    if (!alreadySeeded && _cases.isEmpty) {
+      _cases.addAll(_buildDemoCases());
+      await _storage.saveCases(_cases);
+      await _storage.markSeeded();
+    }
+
+    _sortCases();
+    _isLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) {
+      return;
+    }
+    _themeMode = mode;
+    notifyListeners();
+    await _storage.saveThemeMode(mode);
+  }
+
+  Future<RecoveryCase> createCase({
+    required PlatformTemplate platform,
+    required String accountLabel,
+    required String maskedHint,
+    required LockReason lockReason,
+    required CaseUrgency urgency,
+    required List<String> availableMethods,
+    String? customPlatformName,
+  }) async {
+    final now = DateTime.now();
+    final resolvedName = (platform.id == 'custom' &&
+            customPlatformName != null &&
+            customPlatformName.trim().isNotEmpty)
+        ? customPlatformName.trim()
+        : platform.name;
+
+    final steps = RecoveryTemplates.buildSteps(
+      platform: platform,
+      reason: lockReason,
+      availableMethods: availableMethods,
+    );
+    final appeal = RecoveryTemplates.buildAppealDraft(
+      platformName: resolvedName,
+      accountLabel: accountLabel.trim().isEmpty ? 'Primary account' : accountLabel.trim(),
+      maskedHint: maskedHint.trim(),
+      reason: lockReason,
+      availableMethods: availableMethods,
+    );
+
+    final newCase = RecoveryCase(
+      id: IdGenerator.create('case'),
+      platformId: platform.id,
+      platformName: resolvedName,
+      category: platform.category,
+      accountLabel: accountLabel.trim().isEmpty ? 'Primary account' : accountLabel.trim(),
+      maskedHint: maskedHint.trim(),
+      lockReason: lockReason,
+      status: CaseStatus.inProgress,
+      urgency: urgency,
+      availableMethods: List<String>.from(availableMethods),
+      steps: steps,
+      notes: <RecoveryNote>[
+        RecoveryNote(
+          id: IdGenerator.create('note'),
+          text: 'Created recovery plan for $resolvedName (${lockReason.label}).',
+          createdAt: now,
+        ),
+      ],
+      appealDraft: appeal,
+      officialDomain: platform.officialDomain,
+      officialUrl: platform.recoveryUrl,
+      typicalWaitTime: platform.typicalWaitTime,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    _cases.insert(0, newCase);
+    _sortCases();
+    notifyListeners();
+    await _storage.saveCases(_cases);
+    return newCase;
+  }
+
+  Future<void> toggleStep(String caseId, String stepId) async {
+    final index = _cases.indexWhere((item) => item.id == caseId);
+    if (index == -1) {
+      return;
+    }
+    final current = _cases[index];
+    final updatedSteps = current.steps.map((step) {
+      if (step.id == stepId) {
+        return step.copyWith(isCompleted: !step.isCompleted);
+      }
+      return step;
+    }).toList();
+
+    final allDone = updatedSteps.isNotEmpty && updatedSteps.every((step) => step.isCompleted);
+    final updatedStatus = allDone ? CaseStatus.recovered : current.status;
+
+    _cases[index] = current.copyWith(
+      steps: updatedSteps,
+      status: updatedStatus,
+      updatedAt: DateTime.now(),
+    );
+    _sortCases();
+    notifyListeners();
+    await _storage.saveCases(_cases);
+  }
+
+  Future<void> updateStatus(String caseId, CaseStatus status) async {
+    final index = _cases.indexWhere((item) => item.id == caseId);
+    if (index == -1) {
+      return;
+    }
+    final current = _cases[index];
+    final now = DateTime.now();
+    final updatedNotes = <RecoveryNote>[
+      RecoveryNote(
+        id: IdGenerator.create('note'),
+        text: 'Status updated to ${status.label}.',
+        createdAt: now,
+      ),
+      ...current.notes,
+    ];
+    _cases[index] = current.copyWith(
+      status: status,
+      notes: updatedNotes,
+      updatedAt: now,
+    );
+    _sortCases();
+    notifyListeners();
+    await _storage.saveCases(_cases);
+  }
+
+  Future<void> addNote(String caseId, String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      return;
+    }
+    final index = _cases.indexWhere((item) => item.id == caseId);
+    if (index == -1) {
+      return;
+    }
+    final current = _cases[index];
+    final now = DateTime.now();
+    final updatedNotes = <RecoveryNote>[
+      RecoveryNote(
+        id: IdGenerator.create('note'),
+        text: trimmed,
+        createdAt: now,
+      ),
+      ...current.notes,
+    ];
+    _cases[index] = current.copyWith(
+      notes: updatedNotes,
+      updatedAt: now,
+    );
+    _sortCases();
+    notifyListeners();
+    await _storage.saveCases(_cases);
+  }
+
+  Future<void> updateAppealDraft(String caseId, String draft) async {
+    final index = _cases.indexWhere((item) => item.id == caseId);
+    if (index == -1) {
+      return;
+    }
+    _cases[index] = _cases[index].copyWith(
+      appealDraft: draft,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    await _storage.saveCases(_cases);
+  }
+
+  Future<void> deleteCase(String caseId) async {
+    final removed = _cases.where((item) => item.id == caseId).toList();
+    if (removed.isEmpty) {
+      return;
+    }
+    _cases.removeWhere((item) => item.id == caseId);
+    notifyListeners();
+    await _storage.saveCases(_cases);
+  }
+
+  Future<void> clearAllCases() async {
+    _cases.clear();
+    notifyListeners();
+    await _storage.clearAllData();
+  }
+
+  Future<void> loadSampleCases() async {
+    _cases
+      ..clear()
+      ..addAll(_buildDemoCases());
+    _sortCases();
+    notifyListeners();
+    await _storage.saveCases(_cases);
+    await _storage.markSeeded();
+  }
+
+  void _sortCases() {
+    _cases.sort((a, b) {
+      final aRecovered = a.status == CaseStatus.recovered ? 1 : 0;
+      final bRecovered = b.status == CaseStatus.recovered ? 1 : 0;
+      if (aRecovered != bRecovered) {
+        return aRecovered.compareTo(bRecovered);
+      }
+      return b.updatedAt.compareTo(a.updatedAt);
+    });
+  }
+
+  List<RecoveryCase> _buildDemoCases() {
+    final now = DateTime.now();
+    final google = PlatformCatalog.byId('google');
+    final instagram = PlatformCatalog.byId('instagram');
+
+    final googleSteps = RecoveryTemplates.buildSteps(
+      platform: google,
+      reason: LockReason.lostTwoFactor,
+      availableMethods: const <String>['Recovery Email', 'Trusted Device'],
+    );
+    final updatedGoogleSteps = List.generate(googleSteps.length, (i) {
+      return googleSteps[i].copyWith(isCompleted: i < 2);
+    });
+
+    final instagramSteps = RecoveryTemplates.buildSteps(
+      platform: instagram,
+      reason: LockReason.compromisedAccount,
+      availableMethods: const <String>['Recovery Email', 'Recovery Phone', 'Government ID'],
+    );
+    final updatedInstagramSteps = List.generate(instagramSteps.length, (i) {
+      return instagramSteps[i].copyWith(isCompleted: i == 0);
+    });
+
+    return <RecoveryCase>[
+      RecoveryCase(
+        id: 'demo_google_01',
+        platformId: google.id,
+        platformName: google.name,
+        category: google.category,
+        accountLabel: 'Primary Gmail (Sample)',
+        maskedHint: 'a***@gmail.com',
+        lockReason: LockReason.lostTwoFactor,
+        status: CaseStatus.inProgress,
+        urgency: CaseUrgency.high,
+        availableMethods: const <String>['Recovery Email', 'Trusted Device'],
+        steps: updatedGoogleSteps,
+        notes: <RecoveryNote>[
+          RecoveryNote(
+            id: 'demo_note_g1',
+            text: 'Sample case: checked home laptop for existing signed-in browser session.',
+            createdAt: now.subtract(const Duration(hours: 3)),
+          ),
+        ],
+        appealDraft: RecoveryTemplates.buildAppealDraft(
+          platformName: google.name,
+          accountLabel: 'Primary Gmail (Sample)',
+          maskedHint: 'a***@gmail.com',
+          reason: LockReason.lostTwoFactor,
+          availableMethods: const <String>['Recovery Email', 'Trusted Device'],
+        ),
+        officialDomain: google.officialDomain,
+        officialUrl: google.recoveryUrl,
+        typicalWaitTime: google.typicalWaitTime,
+        createdAt: now.subtract(const Duration(days: 1)),
+        updatedAt: now.subtract(const Duration(hours: 3)),
+      ),
+      RecoveryCase(
+        id: 'demo_insta_02',
+        platformId: instagram.id,
+        platformName: instagram.name,
+        category: instagram.category,
+        accountLabel: 'Creator Profile (Sample)',
+        maskedHint: '@my***studio',
+        lockReason: LockReason.compromisedAccount,
+        status: CaseStatus.needsAction,
+        urgency: CaseUrgency.critical,
+        availableMethods: const <String>['Recovery Email', 'Recovery Phone', 'Government ID'],
+        steps: updatedInstagramSteps,
+        notes: <RecoveryNote>[
+          RecoveryNote(
+            id: 'demo_note_i1',
+            text: 'Sample case: preparing video selfie verification inside official app.',
+            createdAt: now.subtract(const Duration(minutes: 45)),
+          ),
+        ],
+        appealDraft: RecoveryTemplates.buildAppealDraft(
+          platformName: instagram.name,
+          accountLabel: 'Creator Profile (Sample)',
+          maskedHint: '@my***studio',
+          reason: LockReason.compromisedAccount,
+          availableMethods: const <String>['Recovery Email', 'Recovery Phone', 'Government ID'],
+        ),
+        officialDomain: instagram.officialDomain,
+        officialUrl: instagram.recoveryUrl,
+        typicalWaitTime: instagram.typicalWaitTime,
+        createdAt: now.subtract(const Duration(hours: 5)),
+        updatedAt: now.subtract(const Duration(minutes: 45)),
+      ),
+    ];
+  }
+}

@@ -1,40 +1,31 @@
-# <App Name>
+# RegainID
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Platform:** Android & Web (Flutter)  
+> **Package ID:** `com.example.regainid`  
+> **Latest Release:** `v1.0.0` (source implementation — build APK after installing Flutter SDK)  
+> **Status:** Core MVP Complete
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
+**RegainID** is an offline-first mobile application designed to help users calmly and safely recover locked, hacked, disabled, or 2FA-blocked online accounts. It replaces scattered help-center articles and guesswork with a guided 4-step recovery wizard covering 12+ major platforms (Google, Apple, Microsoft, Instagram, Facebook, WhatsApp, GitHub, LinkedIn, X, Amazon, PayPal, Discord) plus custom accounts.
 
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+Users select their platform, describe the lockout scenario, record non-sensitive proofs they still control (such as recovery email, phone, backup codes, or billing proof), and receive a tailored step-by-step checklist, estimated review timeline, and customizable appeal draft. All cases, checklist progress, notes, and theme preferences are stored locally via `SharedPreferences` — never passwords, PINs, or OTP codes.
 
 ---
 
-## Outcome
+## Key Features
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+- **Home Dashboard:** Overview of active recovery cases, urgent lockouts, overall progress percentage, quick-start category chips, and privacy reminder.
+- **4-Step Recovery Wizard:** Searchable platform catalog with category filters, lockout reason selector, proof/urgency snapshot, and live checklist preview before saving.
+- **Case Tracker & Filters:** Search and filter saved cases across `Needs action`, `In progress`, `Waiting review`, and `Recovered` statuses with quick status menu and delete confirmation.
+- **Detailed Case Workspace (3 Tabs):**
+  - **Steps:** Interactive checklist with critical-step tags, practical tips, estimated minutes, and copyable official domain/URL to prevent phishing.
+  - **Appeal:** Auto-generated, editable support appeal draft tailored to the platform, reason, and proofs, with one-tap copy to clipboard.
+  - **Notes:** Timestamped case timeline for recording ticket IDs, cooldown dates, and support updates.
+- **Recovery Guide & Anti-Scam Playbook:** Searchable checklists, scam red-flag warnings, reusable appeal templates, theme switcher (System / Light / Dark), and local data reset/sample loader.
+- **Privacy-First & Offline:** Zero network calls, no login required, and explicit warnings never to store real passwords or verification codes.
 
 ---
 
@@ -42,58 +33,12 @@
 
 | Category | Technology / Tool |
 |---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
-
----
-
-## Key Features
-
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
-
----
-
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+| **Framework & Language** | Flutter, Dart (`^3.14.3`) |
+| **UI & Design** | Material 3 (`material_ui`), Light / Dark / System themes |
+| **State Management** | `ChangeNotifier` + `ListenableBuilder` |
+| **Local Storage** | `shared_preferences` (JSON-encoded cases + theme mode) |
+| **Testing** | `flutter_test` (unit + widget tests) |
+| **Version Control** | Git, GitHub (`https://github.com/kavyabit26bscit-bv/regain.git`) |
 
 ---
 
@@ -101,67 +46,81 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
+├── Source-Code/
+│   ├── lib/
+│   │   ├── core/constants.dart
+│   │   ├── data/
+│   │   │   ├── platform_catalog.dart
+│   │   │   └── recovery_templates.dart
+│   │   ├── models/
+│   │   │   ├── lock_reason.dart
+│   │   │   ├── platform_template.dart
+│   │   │   ├── recovery_case.dart
+│   │   │   ├── recovery_note.dart
+│   │   │   └── recovery_step.dart
+│   │   ├── providers/regain_id_controller.dart
+│   │   ├── routes/app_routes.dart
+│   │   ├── screens/
+│   │   │   ├── case_detail_screen.dart
+│   │   │   ├── cases_screen.dart
+│   │   │   ├── dashboard_screen.dart
+│   │   │   ├── guide_screen.dart
+│   │   │   └── recovery_wizard_screen.dart
+│   │   ├── services/storage_service.dart
+│   │   ├── theme/app_theme.dart
+│   │   ├── utils/
+│   │   │   ├── date_formatter.dart
+│   │   │   └── id_generator.dart
+│   │   ├── widgets/
+│   │   │   ├── case_card.dart
+│   │   │   ├── platform_avatar.dart
+│   │   │   └── status_badge.dart
+│   │   ├── app.dart
+│   │   └── main.dart
+│   ├── test/widget_test.dart
+│   ├── android/
+│   ├── web/
+│   └── pubspec.yaml
+├── apk/
 ├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+├── IMPLEMENTATION_PLAN.md
+├── CHANGELOG.md
+└── README.md
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Getting Started
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- Flutter SDK (matching Dart `^3.14.3` / `material_ui: ^1.14.0`)
+- Android Studio & Android SDK (for Android builds)
 
-### Run Locally
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
+### Run & Test
+```powershell
 cd Source-Code
 flutter pub get
-
-# 3. Run the app
-flutter run
+flutter analyze
+flutter test
+flutter run -d chrome --web-port=8080   # Web preview
+flutter run                             # Connected Android device/emulator
 ```
 
 ### Build Release APK
-```bash
+```powershell
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
 
 ---
 
-## Testing & Verification
+## Verification Status
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+> **Note:** Flutter SDK is not installed on the authoring environment, so `flutter analyze`, `flutter test`, and `flutter build apk --release` have **not yet been executed** locally. Run those commands after installing the Flutter SDK.
 
 ---
 
 ## Limitations & Future Scope
 
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+- Local-only storage (`SharedPreferences`); no cloud sync or backend authentication.
+- Future enhancements: encrypted local backup/export, reminder notifications for cooldown timers, direct URL launcher integration, and localized recovery guides.

@@ -1,0 +1,366 @@
+import '../models/lock_reason.dart';
+import '../models/platform_template.dart';
+import '../models/recovery_step.dart';
+import '../utils/id_generator.dart';
+
+class GuideArticle {
+  const GuideArticle({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.category,
+    required this.points,
+    this.isWarning = false,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String category;
+  final List<String> points;
+  final bool isWarning;
+}
+
+class AppealTemplateItem {
+  const AppealTemplateItem({
+    required this.id,
+    required this.title,
+    required this.scenario,
+    required this.body,
+  });
+
+  final String id;
+  final String title;
+  final String scenario;
+  final String body;
+}
+
+abstract final class RecoveryTemplates {
+  static List<RecoveryStep> buildSteps({
+    required PlatformTemplate platform,
+    required LockReason reason,
+    required List<String> availableMethods,
+  }) {
+    final steps = <RecoveryStep>[];
+
+    void addStep({
+      required String title,
+      required String description,
+      required String tip,
+      required int minutes,
+      bool isCritical = false,
+    }) {
+      steps.add(
+        RecoveryStep(
+          id: IdGenerator.create('step'),
+          title: title,
+          description: description,
+          tip: tip,
+          estimatedMinutes: minutes,
+          isCritical: isCritical,
+        ),
+      );
+    }
+
+    // 1. Always start with anti-phishing & environment prep
+    addStep(
+      title: 'Open the official ${platform.name} recovery page',
+      description:
+          'Navigate manually to ${platform.officialDomain} instead of clicking links from unexpected emails or texts.',
+      tip: platform.supportNote,
+      minutes: 3,
+      isCritical: true,
+    );
+
+    if (reason == LockReason.compromisedAccount) {
+      addStep(
+        title: 'Run a quick device safety check',
+        description:
+            'Scan your phone/PC for unknown browser extensions, remote-access apps, or suspicious downloads before entering new credentials.',
+        tip: 'If you suspect malware, perform recovery from a clean secondary device.',
+        minutes: 8,
+        isCritical: true,
+      );
+      addStep(
+        title: 'Secure your linked recovery email first',
+        description:
+            'If your primary email was reused or accessed, change its password and verify forwarding rules are empty.',
+        tip: 'Attackers often add hidden email filters to delete security alerts.',
+        minutes: 6,
+        isCritical: true,
+      );
+    }
+
+    if (reason == LockReason.lostTwoFactor) {
+      addStep(
+        title: 'Search for saved backup or recovery codes',
+        description:
+            'Check your password manager, printed folders, or cloud notes for 8-digit or 16-character emergency codes.',
+        tip: platform.verificationTips.first,
+        minutes: 7,
+        isCritical: true,
+      );
+      addStep(
+        title: 'Check secondary signed-in devices',
+        description:
+            'Open ${platform.name} on any laptop, tablet, or browser still signed in to approve a prompt or export recovery codes.',
+        tip: 'Do not clear browser cookies on an old trusted device while recovering.',
+        minutes: 5,
+      );
+    }
+
+    if (reason == LockReason.lostDeviceOrSim) {
+      addStep(
+        title: 'Request a replacement SIM or number freeze',
+        description:
+            'Contact your mobile carrier to deactivate the lost SIM and issue a replacement on the same phone number.',
+        tip: 'Bring photo ID to your carrier store so SMS OTPs resume safely.',
+        minutes: 15,
+        isCritical: true,
+      );
+    }
+
+    if (reason == LockReason.forgotPassword) {
+      addStep(
+        title: 'Verify browser autofill & password manager',
+        description:
+            'Check saved logins in Chrome, Safari, Android Credential Manager, or your password vault before triggering lockouts.',
+        tip: 'Avoid guessing more than 3 times to prevent temporary cooldown locks.',
+        minutes: 4,
+      );
+    }
+
+    if (reason == LockReason.usernameNotFound) {
+      addStep(
+        title: 'Search old inbox receipts for your login ID',
+        description:
+            'Search secondary email accounts for welcome messages, receipts, or verification notices from ${platform.name}.',
+        tip: 'Check for typos, dots in Gmail addresses, or alternate work/school domains.',
+        minutes: 6,
+      );
+    }
+
+    if (availableMethods.contains('Recovery Email')) {
+      addStep(
+        title: 'Request reset via recovery email',
+        description:
+            'Trigger the one-time link to your linked recovery email and inspect Inbox, Spam, and Promotions folders.',
+        tip: 'Wait 5 minutes before requesting another email so the previous token is not invalidated.',
+        minutes: 5,
+      );
+    }
+
+    if (availableMethods.contains('Recovery Phone') && reason != LockReason.lostDeviceOrSim) {
+      addStep(
+        title: 'Verify with SMS or voice callback',
+        description:
+            'Select your masked recovery phone number and complete the verification prompt on a strong cellular signal.',
+        tip: 'Never share a verification code with any caller or chat message.',
+        minutes: 4,
+      );
+    }
+
+    if (availableMethods.contains('Government ID') || reason == LockReason.disabledAppeal) {
+      addStep(
+        title: 'Prepare ownership proof for support review',
+        description:
+            'Take a clear, glare-free photo of your ID or collect account creation date, prior emails, and device model details.',
+        tip: 'Use natural lighting against a dark flat surface with all 4 corners visible.',
+        minutes: 10,
+        isCritical: true,
+      );
+    }
+
+    if (availableMethods.contains('Original Billing Proof')) {
+      addStep(
+        title: 'Gather a past receipt or transaction date',
+        description:
+            'Locate one legitimate subscription invoice or order confirmation matching the locked account.',
+        tip: 'Never send full card numbers—only date, merchant, amount, and last 4 digits if asked.',
+        minutes: 6,
+      );
+    }
+
+    // Appeal / ticket submission step
+    addStep(
+      title: reason == LockReason.disabledAppeal
+          ? 'Submit a clear, calm policy appeal'
+          : 'Submit official recovery form or ticket',
+      description:
+          'Paste your customized appeal draft from RegainID, record the ticket ID in Case Notes, and submit only once.',
+      tip: 'Expected review time: ${platform.typicalWaitTime}. Duplicate tickets can reset your queue position.',
+      minutes: 8,
+      isCritical: true,
+    );
+
+    // Post-recovery hardening
+    addStep(
+      title: 'Harden account security after regaining access',
+      description:
+          'Set a unique strong password, sign out unknown sessions, revoke suspicious third-party apps, and store fresh backup codes.',
+      tip: 'Update your recovery email and phone number while logged in.',
+      minutes: 10,
+    );
+
+    return steps;
+  }
+
+  static String buildAppealDraft({
+    required String platformName,
+    required String accountLabel,
+    required String maskedHint,
+    required LockReason reason,
+    required List<String> availableMethods,
+  }) {
+    final hintText = maskedHint.trim().isEmpty ? '[add masked email or @handle]' : maskedHint.trim();
+    final proofList = availableMethods.isEmpty
+        ? 'account creation details and previously used device information'
+        : availableMethods.join(', ');
+
+    final problemLine = switch (reason) {
+      LockReason.forgotPassword =>
+        'I am unable to regain access after forgetting my password, and the standard reset flow has not restored sign-in.',
+      LockReason.lostTwoFactor =>
+        'I still control my credentials, but I have lost access to my two-factor authentication method and need assistance verifying my identity to reset 2FA.',
+      LockReason.compromisedAccount =>
+        'I believe my account was accessed without authorization and my login or recovery details may have been altered.',
+      LockReason.disabledAppeal =>
+        'My account was recently locked/disabled unexpectedly. I respectfully request a manual review because I rely on this account for legitimate personal/work use.',
+      LockReason.lostDeviceOrSim =>
+        'I lost access to my phone/SIM card and can no longer receive verification codes on the linked number.',
+      LockReason.usernameNotFound =>
+        'I am unable to locate or sign into my existing account using my usual login identifier.',
+    };
+
+    return '''Subject: Account Recovery Request – $platformName ($accountLabel)
+
+Hello $platformName Support Team,
+
+I am writing to request assistance recovering access to my account "$accountLabel" ($hintText).
+
+Issue Summary:
+$problemLine
+
+Verification Ready:
+I can verify ownership using: $proofList. I am also able to confirm the approximate location, device type, and recent account activity from before the lockout.
+
+I have not shared my password or verification codes with anyone. Please let me know the next secure step inside your official portal to confirm my identity and restore access.
+
+Thank you for your time and help.
+
+Best regards,
+[Your Full Name]
+[Contact Email]''';
+  }
+
+  static const List<GuideArticle> guideArticles = <GuideArticle>[
+    GuideArticle(
+      id: 'before_appeal',
+      title: 'Before You Submit an Appeal',
+      subtitle: 'Increase your approval odds on the first try',
+      category: 'Checklists',
+      points: <String>[
+        'Use a familiar phone, computer, and home Wi-Fi network whenever possible.',
+        'Turn off VPNs or private relays during automated ownership verification.',
+        'Submit one complete, polite ticket—duplicate requests can delay queue review.',
+        'Save your ticket ID and submission timestamp in RegainID Case Notes.',
+      ],
+    ),
+    GuideArticle(
+      id: 'prove_ownership',
+      title: 'What Counts as Strong Proof',
+      subtitle: 'Prepare details platforms actually verify',
+      category: 'Checklists',
+      points: <String>[
+        'Exact account creation month/year and previously linked email addresses.',
+        'Recent legitimate email subject lines, order dates, or workspace names.',
+        'Screenshots of official lockout notices (never include passwords or OTPs).',
+        'A clear photo of government ID only on the verified official HTTPS portal.',
+      ],
+    ),
+    GuideArticle(
+      id: 'anti_scam',
+      title: 'Spot Fake Recovery Scammers',
+      subtitle: 'Never pay anyone promising instant unlocks',
+      category: 'Safety',
+      isWarning: true,
+      points: <String>[
+        'No legitimate support team accepts gift cards, crypto, or direct transfers.',
+        'Ignore DMs on Instagram, X, WhatsApp, or Reddit claiming a "hacker can unlock it".',
+        'Verify domain spelling letter by letter (watch for g00gle, paypa1, app1e).',
+        'Never share 6-digit SMS codes or remote-access tools like AnyDesk with strangers.',
+      ],
+    ),
+    GuideArticle(
+      id: 'post_recovery',
+      title: 'First 15 Minutes After Recovery',
+      subtitle: 'Lock attackers out permanently',
+      category: 'Safety',
+      points: <String>[
+        'Change password to a unique 14+ character passphrase saved in a password manager.',
+        'Force sign-out of all active sessions and unknown devices.',
+        'Check email forwarding rules, linked phones, and connected third-party apps.',
+        'Generate new 2FA backup codes and store them offline safely.',
+      ],
+    ),
+    GuideArticle(
+      id: 'cooldown_tips',
+      title: 'Handling Cooldown Timers',
+      subtitle: 'Why waiting beats retrying repeatedly',
+      category: 'Checklists',
+      points: <String>[
+        'Repeated failed OTP or password attempts extend lockouts from hours to days.',
+        'On Apple and Google recovery holds, avoid signing in elsewhere until notified.',
+        'Set a calm follow-up note with the exact date the timer expires.',
+      ],
+    ),
+  ];
+
+  static const List<AppealTemplateItem> appealLibrary = <AppealTemplateItem>[
+    AppealTemplateItem(
+      id: 'tpl_hacked',
+      title: 'Hacked Account Escalation',
+      scenario: 'Use when email, phone, or password was changed by someone else.',
+      body: '''Subject: Urgent – Unauthorized Access / Account Takeover
+
+Hello Support Team,
+
+My account ([email/handle]) was accessed without my permission on approximately [Date]. I received notice that my credentials or recovery details were changed and I am now locked out.
+
+I still have access to [original email / phone / billing proof] and can verify my identity immediately. Please freeze unauthorized changes and send official recovery instructions.
+
+Thank you,
+[Your Name]''',
+    ),
+    AppealTemplateItem(
+      id: 'tpl_disabled',
+      title: 'Polite Disabled-Account Appeal',
+      scenario: 'Use for automated suspensions or false-positive flags.',
+      body: '''Subject: Request for Review – Disabled Account ([email/handle])
+
+Hello Support Team,
+
+I noticed that my account ([email/handle]) was disabled on [Date]. I believe this may be an automated error or false positive.
+
+I use this account legitimately for [personal / work / study purpose] and aim to follow all platform guidelines. Could a specialist please review the decision and advise if any verification document is needed?
+
+Thank you for your assistance,
+[Your Name]''',
+    ),
+    AppealTemplateItem(
+      id: 'tpl_2fa',
+      title: 'Lost 2FA / Backup Reset',
+      scenario: 'Use when you know your password but lost your phone or authenticator.',
+      body: '''Subject: Identity Verification to Reset Two-Factor Authentication
+
+Hello Support Team,
+
+I am unable to complete two-factor authentication for [email/handle] because I no longer have access to my [authenticator app / phone number / hardware key] and do not have my backup codes available.
+
+I am ready to complete official identity verification using [recovery email / government ID / trusted device history]. Please share the secure verification link.
+
+Best regards,
+[Your Name]''',
+    ),
+  ];
+}
