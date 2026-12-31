@@ -10,6 +10,7 @@ import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/case_card.dart';
 import '../widgets/platform_avatar.dart';
+import '../widgets/recovery_progress_bar.dart';
 import '../widgets/regain_id_logo.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -396,6 +397,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
+            if (widget.controller.cases.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: RecoveryProgressBar(
+                    title: 'Recovery progress',
+                    progress: widget.controller.overallProgress,
+                    completedTasks: widget.controller.totalCompletedSteps,
+                    totalTasks: widget.controller.totalStepsCount,
+                    height: 11,
+                    showMilestones: true,
+                    subtitle:
+                        '${widget.controller.totalCompletedSteps} of ${widget.controller.totalStepsCount} tasks completed across ${widget.controller.cases.length} case${widget.controller.cases.length == 1 ? '' : 's'}',
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 22),
             // Featured Recovery Categories (Gmail, Instagram, Facebook, WhatsApp, Snapchat)
             Row(

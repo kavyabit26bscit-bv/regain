@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/checklist_step_card.dart';
 import '../widgets/platform_avatar.dart';
+import '../widgets/recovery_progress_bar.dart';
 
 class CaseDetailScreen extends StatefulWidget {
   const CaseDetailScreen({
@@ -179,12 +180,11 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: item.progress,
-                          minHeight: 7,
-                        ),
+                      RecoveryProgressBar(
+                        progress: item.progress,
+                        height: 9,
+                        subtitle:
+                            '${item.completedStepsCount} of ${item.totalStepsCount} tasks completed',
                       ),
                       const SizedBox(height: 12),
                       SingleChildScrollView(

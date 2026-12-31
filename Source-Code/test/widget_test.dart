@@ -256,6 +256,8 @@ void main() {
 
     expect(find.text('RegainID'), findsOneWidget);
     expect(find.textContaining('Good '), findsOneWidget);
+    expect(find.text('Recovery progress'), findsOneWidget);
+    expect(controller.totalStepsCount, greaterThan(0));
     expect(find.text('Gmail'), findsOneWidget);
     expect(find.text('Instagram'), findsWidgets);
     expect(find.text('Facebook'), findsOneWidget);

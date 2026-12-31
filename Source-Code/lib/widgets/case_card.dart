@@ -4,6 +4,7 @@ import '../data/platform_catalog.dart';
 import '../models/recovery_case.dart';
 import '../utils/date_formatter.dart';
 import 'platform_avatar.dart';
+import 'recovery_progress_bar.dart';
 import 'status_badge.dart';
 
 class CaseCard extends StatelessWidget {
@@ -23,7 +24,6 @@ class CaseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final platform = PlatformCatalog.byId(recoveryCase.platformId);
-    final progressPercent = (recoveryCase.progress * 100).round();
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -92,27 +92,9 @@ class CaseCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: recoveryCase.progress,
-                        minHeight: 8,
-                        backgroundColor: colors.primaryContainer,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    '$progressPercent%',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: colors.primary,
-                    ),
-                  ),
-                ],
+              RecoveryProgressBar(
+                progress: recoveryCase.progress,
+                height: 8,
               ),
               const SizedBox(height: 8),
               Row(

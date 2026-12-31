@@ -64,6 +64,16 @@ class RegainIdController extends ChangeNotifier {
     return total / _cases.length;
   }
 
+  int get totalCompletedSteps => _cases.fold<int>(
+        0,
+        (sum, item) => sum + item.completedStepsCount,
+      );
+
+  int get totalStepsCount => _cases.fold<int>(
+        0,
+        (sum, item) => sum + item.totalStepsCount,
+      );
+
   RecoveryCase? findCaseById(String id) {
     for (final item in _cases) {
       if (item.id == id) {
