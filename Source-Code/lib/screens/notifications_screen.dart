@@ -55,7 +55,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           );
         }
       case NotificationTarget.wizard:
-        Navigator.of(context).pop();
+        Navigator.of(context).popUntil((route) => route.isFirst);
         widget.onResumeWizard();
       case NotificationTarget.securityTips:
         AppRoutes.openSecurityTips(

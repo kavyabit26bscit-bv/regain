@@ -204,7 +204,8 @@ class _OfficialLinksScreenState extends State<OfficialLinksScreen> {
                         ),
                         TextButton(
                           onPressed: () {
-                            Navigator.of(context).pop();
+                            Navigator.of(context)
+                                .popUntil((route) => route.isFirst);
                             widget.onStartRecovery(platform);
                           },
                           child: const Text('Recover'),

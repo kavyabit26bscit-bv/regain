@@ -117,12 +117,14 @@ abstract final class AppRoutes {
     BuildContext context, {
     required RegainIdController controller,
     required VoidCallback onResumeWizard,
+    ValueChanged<PlatformTemplate>? onStartPlatformRecovery,
   }) {
     return Navigator.of(context).push(
       _smoothRoute<void>(
         ProfileScreen(
           controller: controller,
           onResumeWizard: onResumeWizard,
+          onStartPlatformRecovery: onStartPlatformRecovery,
         ),
       ),
     );

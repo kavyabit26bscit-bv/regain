@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../models/platform_template.dart';
 import '../providers/regain_id_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
@@ -12,10 +13,12 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onResumeWizard,
+    this.onStartPlatformRecovery,
   });
 
   final RegainIdController controller;
   final VoidCallback onResumeWizard;
+  final ValueChanged<PlatformTemplate>? onStartPlatformRecovery;
 
   String _initials(String name) {
     final trimmed = name.trim();
@@ -111,7 +114,13 @@ class ProfileScreen extends StatelessWidget {
                   context,
                   controller: controller,
                   onResumeWizard: onResumeWizard,
-                  onStartPlatformRecovery: (_) => onResumeWizard(),
+                  onStartPlatformRecovery: (platform) {
+                    if (onStartPlatformRecovery != null) {
+                      onStartPlatformRecovery!(platform);
+                    } else {
+                      onResumeWizard();
+                    }
+                  },
                 ),
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -477,7 +486,13 @@ class ProfileScreen extends StatelessWidget {
                       onTap: () => AppRoutes.openHelpSupport(
                         context,
                         controller: controller,
-                        onStartPlatformRecovery: (_) => onResumeWizard(),
+                        onStartPlatformRecovery: (platform) {
+                          if (onStartPlatformRecovery != null) {
+                            onStartPlatformRecovery!(platform);
+                          } else {
+                            onResumeWizard();
+                          }
+                        },
                       ),
                     ),
                   ],

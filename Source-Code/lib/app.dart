@@ -107,6 +107,7 @@ class _RegainIdAppState extends State<RegainIdApp> {
             controller: _controller,
             onStartPlatformRecovery: (platform) =>
                 _openRecoveryWizard(platformId: platform.id),
+            onResumeWizard: () => _openRecoveryWizard(),
           ),
         ];
 

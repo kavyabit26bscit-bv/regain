@@ -429,6 +429,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   context,
                   controller: widget.controller,
                   onResumeWizard: widget.onStartRecovery,
+                  onStartPlatformRecovery: widget.onPlatformTap,
                 ),
                 child: Tooltip(
                   message: 'Open profile',

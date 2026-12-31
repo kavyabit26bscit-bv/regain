@@ -418,5 +418,31 @@ void main() {
     await tester.tap(find.text('Guide'));
     await tester.pumpAndSettle();
     expect(find.text('Recovery Guide'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('App information'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Official Recovery Links'));
+    await tester.pumpAndSettle();
+    expect(find.text('Official Recovery Links'), findsOneWidget);
+    expect(find.text('Verified HTTPS Portals Only'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Account Security Tips'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account Security Tips'), findsOneWidget);
+    expect(find.text('Account Protection Score'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Help & Support (FAQ)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Help & Support'), findsOneWidget);
+    expect(find.text('How can we help?'), findsOneWidget);
   });
 }

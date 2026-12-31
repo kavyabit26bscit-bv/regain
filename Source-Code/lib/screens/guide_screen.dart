@@ -15,10 +15,12 @@ class GuideScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.onStartPlatformRecovery,
+    this.onResumeWizard,
   });
 
   final RegainIdController controller;
   final ValueChanged<PlatformTemplate>? onStartPlatformRecovery;
+  final VoidCallback? onResumeWizard;
 
   @override
   State<GuideScreen> createState() => _GuideScreenState();
@@ -107,7 +109,7 @@ class _GuideScreenState extends State<GuideScreen> {
             onPressed: () => AppRoutes.openSettings(
               context,
               controller: widget.controller,
-              onResumeWizard: () {},
+              onResumeWizard: () => widget.onResumeWizard?.call(),
               onStartPlatformRecovery: (platform) =>
                   widget.onStartPlatformRecovery?.call(platform),
             ),
@@ -445,7 +447,9 @@ class _GuideScreenState extends State<GuideScreen> {
                     onTap: () => AppRoutes.openProfile(
                       context,
                       controller: widget.controller,
-                      onResumeWizard: () {},
+                      onResumeWizard: () => widget.onResumeWizard?.call(),
+                      onStartPlatformRecovery: (platform) =>
+                          widget.onStartPlatformRecovery?.call(platform),
                     ),
                     leading: CircleAvatar(
                       backgroundColor: colors.primaryContainer,
