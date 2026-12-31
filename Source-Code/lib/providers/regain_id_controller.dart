@@ -7,6 +7,7 @@ import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
 import '../models/recovery_note.dart';
 import '../models/user_account.dart';
+import '../models/wizard_draft.dart';
 import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../utils/id_generator.dart';
@@ -27,6 +28,8 @@ class RegainIdController extends ChangeNotifier {
   bool _hasCompletedOnboarding = false;
   UserAccount? _currentUser;
   bool _isGuestMode = false;
+  WizardDraft? _wizardDraft;
+  DateTime? _lastSavedAt;
   bool _isLoaded = false;
 
   List<RecoveryCase> get cases => List<RecoveryCase>.unmodifiable(_cases);
@@ -40,6 +43,10 @@ class RegainIdController extends ChangeNotifier {
   bool get isGuestMode => _isGuestMode;
 
   bool get isAuthenticated => _currentUser != null || _isGuestMode;
+
+  WizardDraft? get wizardDraft => _wizardDraft;
+
+  DateTime? get lastSavedAt => _lastSavedAt;
 
   bool get isLoaded => _isLoaded;
 
@@ -102,6 +109,8 @@ class RegainIdController extends ChangeNotifier {
     _completedSecurityTips
       ..clear()
       ..addAll(savedTips);
+    _wizardDraft = await _storage.loadWizardDraft();
+    _lastSavedAt = await _storage.loadLastSavedAt();
     _currentUser = await _auth.loadActiveAccount();
     _isGuestMode = _currentUser == null && await _auth.isGuestMode();
     final storedCases = await _storage.loadCases();
@@ -198,14 +207,33 @@ class RegainIdController extends ChangeNotifier {
     await _storage.setOnboardingCompleted(false);
   }
 
+  Future<void> _recordSaved() async {
+    _lastSavedAt = DateTime.now();
+    await _storage.saveLastSavedAt(_lastSavedAt!);
+  }
+
+  Future<void> saveWizardDraft(WizardDraft draft) async {
+    _wizardDraft = draft;
+    await _storage.saveWizardDraft(draft);
+    await _recordSaved();
+    notifyListeners();
+  }
+
+  Future<void> clearWizardDraft() async {
+    _wizardDraft = null;
+    await _storage.clearWizardDraft();
+    notifyListeners();
+  }
+
   Future<void> toggleSecurityTip(String tipId) async {
     if (_completedSecurityTips.contains(tipId)) {
       _completedSecurityTips.remove(tipId);
     } else {
       _completedSecurityTips.add(tipId);
     }
-    notifyListeners();
     await _storage.saveCompletedSecurityTips(_completedSecurityTips);
+    await _recordSaved();
+    notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -274,9 +302,12 @@ class RegainIdController extends ChangeNotifier {
     );
 
     _cases.insert(0, newCase);
+    _wizardDraft = null;
     _sortCases();
-    notifyListeners();
     await _storage.saveCases(_cases);
+    await _storage.clearWizardDraft();
+    await _recordSaved();
+    notifyListeners();
     return newCase;
   }
 
@@ -302,8 +333,9 @@ class RegainIdController extends ChangeNotifier {
       updatedAt: DateTime.now(),
     );
     _sortCases();
-    notifyListeners();
     await _storage.saveCases(_cases);
+    await _recordSaved();
+    notifyListeners();
   }
 
   Future<void> markAllSteps(String caseId, {required bool completed}) async {
@@ -327,8 +359,9 @@ class RegainIdController extends ChangeNotifier {
       updatedAt: DateTime.now(),
     );
     _sortCases();
-    notifyListeners();
     await _storage.saveCases(_cases);
+    await _recordSaved();
+    notifyListeners();
   }
 
   Future<void> updateStatus(String caseId, CaseStatus status) async {
@@ -352,8 +385,9 @@ class RegainIdController extends ChangeNotifier {
       updatedAt: now,
     );
     _sortCases();
-    notifyListeners();
     await _storage.saveCases(_cases);
+    await _recordSaved();
+    notifyListeners();
   }
 
   Future<void> addNote(String caseId, String text) async {
@@ -380,8 +414,9 @@ class RegainIdController extends ChangeNotifier {
       updatedAt: now,
     );
     _sortCases();
-    notifyListeners();
     await _storage.saveCases(_cases);
+    await _recordSaved();
+    notifyListeners();
   }
 
   Future<void> updateAppealDraft(String caseId, String draft) async {
@@ -393,8 +428,9 @@ class RegainIdController extends ChangeNotifier {
       appealDraft: draft,
       updatedAt: DateTime.now(),
     );
-    notifyListeners();
     await _storage.saveCases(_cases);
+    await _recordSaved();
+    notifyListeners();
   }
 
   Future<void> deleteCase(String caseId) async {

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants.dart';
 import '../models/recovery_case.dart';
+import '../models/wizard_draft.dart';
 
 class StorageService {
   StorageService([this._preferences]);
@@ -72,6 +73,53 @@ class StorageService {
     await prefs.setStringList(
       AppConstants.storageSecurityTipsKey,
       tipIds.toList(),
+    );
+  }
+
+  Future<WizardDraft?> loadWizardDraft() async {
+    try {
+      final prefs = await _prefs();
+      final raw = prefs.getString(AppConstants.storageWizardDraftKey);
+      if (raw == null || raw.isEmpty) {
+        return null;
+      }
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      return WizardDraft.fromJson(decoded);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveWizardDraft(WizardDraft draft) async {
+    final prefs = await _prefs();
+    await prefs.setString(
+      AppConstants.storageWizardDraftKey,
+      jsonEncode(draft.toJson()),
+    );
+  }
+
+  Future<void> clearWizardDraft() async {
+    final prefs = await _prefs();
+    await prefs.remove(AppConstants.storageWizardDraftKey);
+  }
+
+  Future<DateTime?> loadLastSavedAt() async {
+    final prefs = await _prefs();
+    final raw = prefs.getString(AppConstants.storageLastSavedKey);
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    return DateTime.tryParse(raw);
+  }
+
+  Future<void> saveLastSavedAt(DateTime timestamp) async {
+    final prefs = await _prefs();
+    await prefs.setString(
+      AppConstants.storageLastSavedKey,
+      timestamp.toIso8601String(),
     );
   }
 

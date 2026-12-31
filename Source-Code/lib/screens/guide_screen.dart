@@ -8,6 +8,7 @@ import '../models/platform_template.dart';
 import '../providers/regain_id_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
+import '../utils/date_formatter.dart';
 
 class GuideScreen extends StatefulWidget {
   const GuideScreen({
@@ -442,6 +443,26 @@ class _GuideScreenState extends State<GuideScreen> {
                     ],
                   ),
                   const SizedBox(height: 14),
+                  if (widget.controller.lastSavedAt != null) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.cloud_done_outlined,
+                          size: 15,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Last auto-saved ${DateFormatter.relative(widget.controller.lastSavedAt!)}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   Text(
                     '${AppConstants.appName} v${AppConstants.appVersion} · ${AppConstants.packageId}',
                     style: theme.textTheme.labelSmall?.copyWith(

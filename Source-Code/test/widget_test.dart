@@ -7,6 +7,7 @@ import 'package:regainid/data/platform_catalog.dart';
 import 'package:regainid/data/recovery_templates.dart';
 import 'package:regainid/models/lock_reason.dart';
 import 'package:regainid/models/recovery_case.dart';
+import 'package:regainid/models/wizard_draft.dart';
 import 'package:regainid/providers/regain_id_controller.dart';
 import 'package:regainid/services/storage_service.dart';
 
@@ -175,6 +176,32 @@ void main() {
       await controller.toggleSecurityTip(firstTipId);
       expect(controller.completedSecurityTips.contains(firstTipId), isTrue);
       expect(controller.securityScore, greaterThan(0));
+      expect(controller.lastSavedAt, isNotNull);
+
+      final draft = WizardDraft(
+        stepIndex: 2,
+        platformId: 'snapchat',
+        customPlatformName: '',
+        accountLabel: 'Main Snap',
+        maskedHint: '@my***snap',
+        lockReason: LockReason.lockedAccount,
+        urgency: CaseUrgency.high,
+        availableMethods: const <String>['Recovery Email'],
+        updatedAt: DateTime.now(),
+      );
+      await controller.saveWizardDraft(draft);
+      expect(controller.wizardDraft?.platformId, 'snapchat');
+      expect(controller.wizardDraft?.stepIndex, 2);
+
+      // Verify persistence across a fresh controller instance
+      final reloaded = RegainIdController(storageService: StorageService());
+      await reloaded.initialize();
+      expect(reloaded.wizardDraft?.accountLabel, 'Main Snap');
+      expect(reloaded.completedSecurityTips.contains(firstTipId), isTrue);
+      expect(reloaded.lastSavedAt, isNotNull);
+
+      await controller.clearWizardDraft();
+      expect(controller.wizardDraft, isNull);
 
       await controller.deleteCase(created.id);
       expect(controller.findCaseById(created.id), isNull);

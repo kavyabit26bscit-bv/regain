@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
@@ -6,8 +8,10 @@ import '../data/recovery_templates.dart';
 import '../models/lock_reason.dart';
 import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
+import '../models/wizard_draft.dart';
 import '../providers/regain_id_controller.dart';
 import '../routes/app_routes.dart';
+import '../utils/date_formatter.dart';
 import '../widgets/platform_avatar.dart';
 
 class RecoveryWizardScreen extends StatefulWidget {
@@ -43,11 +47,80 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
   CaseUrgency _selectedUrgency = CaseUrgency.normal;
   final Set<String> _selectedMethods = <String>{'Recovery Email'};
   bool _isSaving = false;
+  bool _restoredDraft = false;
+  Timer? _draftTimer;
 
   @override
   void initState() {
     super.initState();
-    _applyInitialSelections();
+    final draft = widget.controller.wizardDraft;
+    final hasExplicitInitial = widget.initialCategoryId != null ||
+        widget.initialPlatformId != null ||
+        widget.initialReasonId != null;
+    if (draft != null && !hasExplicitInitial) {
+      _applyDraft(draft);
+    } else {
+      _applyInitialSelections();
+    }
+    _customNameController.addListener(_scheduleDraftSave);
+    _accountLabelController.addListener(_scheduleDraftSave);
+    _maskedHintController.addListener(_scheduleDraftSave);
+  }
+
+  void _applyDraft(WizardDraft draft) {
+    _stepIndex = draft.stepIndex;
+    _selectedPlatform = PlatformCatalog.byId(draft.platformId);
+    _selectedReason = draft.lockReason;
+    _selectedUrgency = draft.urgency;
+    _customNameController.text = draft.customPlatformName;
+    _accountLabelController.text = draft.accountLabel;
+    _maskedHintController.text = draft.maskedHint;
+    _selectedMethods
+      ..clear()
+      ..addAll(draft.availableMethods);
+    _restoredDraft = true;
+  }
+
+  void _scheduleDraftSave() {
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 280), _persistDraft);
+  }
+
+  void _persistDraft() {
+    final draft = WizardDraft(
+      stepIndex: _stepIndex,
+      platformId: _selectedPlatform.id,
+      customPlatformName: _customNameController.text,
+      accountLabel: _accountLabelController.text,
+      maskedHint: _maskedHintController.text,
+      lockReason: _selectedReason,
+      urgency: _selectedUrgency,
+      availableMethods: _selectedMethods.toList(),
+      updatedAt: DateTime.now(),
+    );
+    widget.controller.saveWizardDraft(draft);
+  }
+
+  Future<void> _discardDraft() async {
+    _draftTimer?.cancel();
+    await widget.controller.clearWizardDraft();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _stepIndex = 0;
+      _selectedCategory = null;
+      _selectedPlatform = PlatformCatalog.platforms.first;
+      _selectedReason = LockReason.forgotPassword;
+      _selectedUrgency = CaseUrgency.normal;
+      _customNameController.clear();
+      _accountLabelController.clear();
+      _maskedHintController.clear();
+      _selectedMethods
+        ..clear()
+        ..add('Recovery Email');
+      _restoredDraft = false;
+    });
   }
 
   @override
@@ -82,6 +155,10 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
 
   @override
   void dispose() {
+    _draftTimer?.cancel();
+    _customNameController.removeListener(_scheduleDraftSave);
+    _accountLabelController.removeListener(_scheduleDraftSave);
+    _maskedHintController.removeListener(_scheduleDraftSave);
     _searchController.dispose();
     _customNameController.dispose();
     _accountLabelController.dispose();
@@ -123,12 +200,14 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
     }
     if (_stepIndex < 3) {
       setState(() => _stepIndex += 1);
+      _persistDraft();
     }
   }
 
   void _previousStep() {
     if (_stepIndex > 0) {
       setState(() => _stepIndex -= 1);
+      _persistDraft();
     }
   }
 
@@ -136,6 +215,7 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
     if (_isSaving) {
       return;
     }
+    _draftTimer?.cancel();
     setState(() => _isSaving = true);
     try {
       final created = await widget.controller.createCase(
@@ -152,6 +232,7 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
       }
       setState(() {
         _stepIndex = 0;
+        _restoredDraft = false;
         _searchController.clear();
         _customNameController.clear();
         _accountLabelController.clear();
@@ -228,6 +309,44 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
         children: [
+          if (_restoredDraft || widget.controller.wizardDraft != null) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: colors.primaryContainer.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.cloud_done_outlined,
+                    size: 17,
+                    color: colors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.controller.wizardDraft != null
+                          ? 'Progress auto-saved · ${DateFormatter.relative(widget.controller.wizardDraft!.updatedAt)}'
+                          : 'Draft restored automatically',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _discardDraft,
+                    child: const Text('Reset'),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (_stepIndex == 0) _buildPlatformStep(context),
           if (_stepIndex == 1) _buildReasonStep(context),
           if (_stepIndex == 2) _buildDetailsStep(context),
@@ -374,7 +493,10 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
                       : Icons.radio_button_off_rounded,
                   color: isSelected ? colors.primary : colors.onSurfaceVariant,
                 ),
-                onTap: () => setState(() => _selectedPlatform = platform),
+                onTap: () {
+                  setState(() => _selectedPlatform = platform);
+                  _scheduleDraftSave();
+                },
               ),
             ),
           );
@@ -458,7 +580,10 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
                       : Icons.circle_outlined,
                   color: isSelected ? colors.primary : colors.onSurfaceVariant,
                 ),
-                onTap: () => setState(() => _selectedReason = reason),
+                onTap: () {
+                  setState(() => _selectedReason = reason);
+                  _scheduleDraftSave();
+                },
               ),
             ),
           );
@@ -514,8 +639,10 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
             ButtonSegment(value: CaseUrgency.critical, label: Text('Critical')),
           ],
           selected: <CaseUrgency>{_selectedUrgency},
-          onSelectionChanged: (values) =>
-              setState(() => _selectedUrgency = values.first),
+          onSelectionChanged: (values) {
+            setState(() => _selectedUrgency = values.first);
+            _scheduleDraftSave();
+          },
         ),
         const SizedBox(height: 20),
         Text(
@@ -539,6 +666,7 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
                     _selectedMethods.remove(method);
                   }
                 });
+                _scheduleDraftSave();
               },
             );
           }).toList(),

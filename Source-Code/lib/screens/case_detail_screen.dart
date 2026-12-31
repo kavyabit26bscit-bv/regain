@@ -186,7 +186,25 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                         subtitle:
                             '${item.completedStepsCount} of ${item.totalStepsCount} tasks completed',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.cloud_done_outlined,
+                            size: 14,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Auto-saved · Updated ${DateFormatter.relative(item.updatedAt)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
