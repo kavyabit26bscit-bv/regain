@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../data/platform_catalog.dart';
+import '../data/recovery_templates.dart';
 import '../models/lock_reason.dart';
 import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
@@ -37,11 +39,174 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController _searchController = TextEditingController();
+  String _searchScope = 'all'; // 'all', 'accounts', 'cases', 'guides'
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _showGuideSheet(GuideArticle article) async {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final accent = article.isWarning ? AppTheme.danger : colors.primary;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: accent.withValues(alpha: 0.14),
+                    child: Icon(
+                      article.isWarning
+                          ? Icons.warning_amber_rounded
+                          : Icons.menu_book_rounded,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          article.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          article.subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ...article.points.map(
+                (point) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          point,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Got it'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAppealTemplateSheet(AppealTemplateItem tpl) async {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tpl.title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tpl.scenario,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: SelectableText(
+                  tpl.body,
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(this.context);
+                    await Clipboard.setData(ClipboardData(text: tpl.body));
+                    if (!context.mounted) {
+                      return;
+                    }
+                    Navigator.of(context).pop();
+                    messenger.showSnackBar(
+                      SnackBar(content: Text('${tpl.title} copied.')),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: const Text('Copy template'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   String _greetingPrefix() {
@@ -116,6 +281,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 platform.category.label.toLowerCase().contains(query);
           }).toList()
         : morePlatforms;
+
+    final matchedProblemGuides = isSearching
+        ? LockReason.values.where((reason) {
+            final guide = RecoveryTemplates.simpleGuideFor(reason);
+            return reason.label.toLowerCase().contains(query) ||
+                reason.description.toLowerCase().contains(query) ||
+                guide.quickTip.toLowerCase().contains(query) ||
+                guide.steps.any(
+                  (s) =>
+                      s.title.toLowerCase().contains(query) ||
+                      s.summary.toLowerCase().contains(query),
+                );
+          }).toList()
+        : const <LockReason>[];
+
+    final matchedArticles = isSearching
+        ? RecoveryTemplates.guideArticles.where((article) {
+            return article.title.toLowerCase().contains(query) ||
+                article.subtitle.toLowerCase().contains(query) ||
+                article.category.toLowerCase().contains(query) ||
+                article.points.any((p) => p.toLowerCase().contains(query));
+          }).toList()
+        : const <GuideArticle>[];
+
+    final matchedTemplates = isSearching
+        ? RecoveryTemplates.appealLibrary.where((tpl) {
+            return tpl.title.toLowerCase().contains(query) ||
+                tpl.scenario.toLowerCase().contains(query) ||
+                tpl.body.toLowerCase().contains(query);
+          }).toList()
+        : const <AppealTemplateItem>[];
 
     final readinessPercent = (widget.controller.overallProgress * 100).round();
 
@@ -204,7 +400,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onChanged: (_) => setState(() {}),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search Google, Instagram, GitHub, or your cases...',
+                hintText: 'Search accounts, cases, or recovery guides...',
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   color: colors.primary,
@@ -214,7 +410,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         tooltip: 'Clear search',
                         onPressed: () {
                           _searchController.clear();
-                          setState(() {});
+                          setState(() => _searchScope = 'all');
                         },
                         icon: const Icon(Icons.close_rounded, size: 20),
                       )
@@ -241,6 +437,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               query: _searchController.text.trim(),
               matchedPlatforms: matchedPlatforms,
               matchedCases: matchedCases,
+              matchedProblemGuides: matchedProblemGuides,
+              matchedArticles: matchedArticles,
+              matchedTemplates: matchedTemplates,
             ),
           ] else ...[
             // Hero Banner
@@ -753,60 +952,125 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String query,
     required List<PlatformTemplate> matchedPlatforms,
     required List<RecoveryCase> matchedCases,
+    required List<LockReason> matchedProblemGuides,
+    required List<GuideArticle> matchedArticles,
+    required List<AppealTemplateItem> matchedTemplates,
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final totalGuides = matchedProblemGuides.length +
+        matchedArticles.length +
+        matchedTemplates.length;
 
-    if (matchedPlatforms.isEmpty && matchedCases.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Icon(
-                Icons.search_off_rounded,
-                size: 42,
-                color: colors.onSurfaceVariant.withValues(alpha: 0.7),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'No matches for "$query"',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Try another platform name or start a custom recovery plan.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: widget.onStartRecovery,
-                icon: const Icon(Icons.add_moderator_rounded, size: 18),
-                label: const Text('Start custom recovery'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    final showAccounts =
+        _searchScope == 'all' || _searchScope == 'accounts';
+    final showCases = _searchScope == 'all' || _searchScope == 'cases';
+    final showGuides = _searchScope == 'all' || _searchScope == 'guides';
+
+    final visibleAccounts =
+        showAccounts ? matchedPlatforms : const <PlatformTemplate>[];
+    final visibleCases = showCases ? matchedCases : const <RecoveryCase>[];
+    final visibleProblems =
+        showGuides ? matchedProblemGuides : const <LockReason>[];
+    final visibleArticles =
+        showGuides ? matchedArticles : const <GuideArticle>[];
+    final visibleTemplates =
+        showGuides ? matchedTemplates : const <AppealTemplateItem>[];
+
+    final hasAnyResult = visibleAccounts.isNotEmpty ||
+        visibleCases.isNotEmpty ||
+        visibleProblems.isNotEmpty ||
+        visibleArticles.isNotEmpty ||
+        visibleTemplates.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (matchedPlatforms.isNotEmpty) ...[
+        // Search scope filter chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(
+                    'All (${matchedPlatforms.length + matchedCases.length + totalGuides})',
+                  ),
+                  selected: _searchScope == 'all',
+                  onSelected: (_) => setState(() => _searchScope = 'all'),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text('Accounts (${matchedPlatforms.length})'),
+                  selected: _searchScope == 'accounts',
+                  onSelected: (_) => setState(() => _searchScope = 'accounts'),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text('Cases (${matchedCases.length})'),
+                  selected: _searchScope == 'cases',
+                  onSelected: (_) => setState(() => _searchScope = 'cases'),
+                ),
+              ),
+              ChoiceChip(
+                label: Text('Guides ($totalGuides)'),
+                selected: _searchScope == 'guides',
+                onSelected: (_) => setState(() => _searchScope = 'guides'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (!hasAnyResult)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.search_off_rounded,
+                    size: 42,
+                    color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'No matches for "$query"',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try searching "Gmail", "Snapchat", "hacked", "scam", or "cooldown".',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    onPressed: widget.onStartRecovery,
+                    icon: const Icon(Icons.add_moderator_rounded, size: 18),
+                    label: const Text('Start custom recovery'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (visibleAccounts.isNotEmpty) ...[
           Text(
-            'Platforms (${matchedPlatforms.length})',
+            'Accounts & platforms (${visibleAccounts.length})',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 8),
-          ...matchedPlatforms.map(
+          ...visibleAccounts.map(
             (platform) => Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
@@ -831,15 +1095,140 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 12),
         ],
-        if (matchedCases.isNotEmpty) ...[
+        if (visibleProblems.isNotEmpty) ...[
           Text(
-            'Your recovery cases (${matchedCases.length})',
+            'Simple problem guides (${visibleProblems.length})',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 8),
-          ...matchedCases.map(
+          ...visibleProblems.map(
+            (reason) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: colors.primaryContainer,
+                  child: Icon(reason.icon, color: colors.primary, size: 20),
+                ),
+                title: Text(
+                  reason.label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                subtitle: Text(
+                  reason.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: Icon(
+                  Icons.menu_book_rounded,
+                  size: 18,
+                  color: colors.primary,
+                ),
+                onTap: () => AppRoutes.openProblemInstructions(
+                  context,
+                  reason: reason,
+                  onStartRecovery: widget.onProblemTap,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (visibleArticles.isNotEmpty) ...[
+          Text(
+            'Safety & recovery guides (${visibleArticles.length})',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...visibleArticles.map((article) {
+            final accent = article.isWarning ? AppTheme.danger : colors.primary;
+            return Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: accent.withValues(alpha: 0.14),
+                  child: Icon(
+                    article.isWarning
+                        ? Icons.warning_amber_rounded
+                        : Icons.shield_outlined,
+                    color: accent,
+                    size: 20,
+                  ),
+                ),
+                title: Text(
+                  article.title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                subtitle: Text(article.subtitle),
+                trailing: Icon(
+                  Icons.open_in_new_rounded,
+                  size: 17,
+                  color: colors.primary,
+                ),
+                onTap: () => _showGuideSheet(article),
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+        ],
+        if (visibleTemplates.isNotEmpty) ...[
+          Text(
+            'Appeal templates (${visibleTemplates.length})',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...visibleTemplates.map(
+            (tpl) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: colors.primaryContainer,
+                  child: Icon(
+                    Icons.mark_email_read_outlined,
+                    color: colors.primary,
+                    size: 20,
+                  ),
+                ),
+                title: Text(
+                  tpl.title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                subtitle: Text(
+                  tpl.scenario,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: Icon(
+                  Icons.copy_rounded,
+                  size: 17,
+                  color: colors.primary,
+                ),
+                onTap: () => _showAppealTemplateSheet(tpl),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (visibleCases.isNotEmpty) ...[
+          Text(
+            'Your recovery cases (${visibleCases.length})',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...visibleCases.map(
             (item) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: CaseCard(

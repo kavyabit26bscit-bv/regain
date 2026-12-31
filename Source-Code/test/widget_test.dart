@@ -278,6 +278,12 @@ void main() {
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
 
+    await tester.enterText(find.byType(TextField).first, 'scam');
+    await tester.pumpAndSettle();
+    expect(find.text('Spot Fake Recovery Scammers'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Recover'));
     await tester.pumpAndSettle();
     expect(find.text('Start Recovery'), findsOneWidget);
