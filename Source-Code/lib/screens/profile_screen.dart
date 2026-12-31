@@ -371,6 +371,21 @@ class ProfileScreen extends StatelessWidget {
                         controller: controller,
                       ),
                     ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(
+                        Icons.support_agent_rounded,
+                        color: colors.primary,
+                      ),
+                      title: const Text('Help & Support (FAQ)'),
+                      subtitle: const Text('Common questions & troubleshooting'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => AppRoutes.openHelpSupport(
+                        context,
+                        controller: controller,
+                        onStartPlatformRecovery: (_) => onResumeWizard(),
+                      ),
+                    ),
                   ],
                 ),
               ),

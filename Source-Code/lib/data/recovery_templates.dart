@@ -61,6 +61,20 @@ class SecurityTip {
   final String impact;
 }
 
+class FaqItem {
+  const FaqItem({
+    required this.id,
+    required this.question,
+    required this.answer,
+    required this.category,
+  });
+
+  final String id;
+  final String question;
+  final String answer;
+  final String category;
+}
+
 class ProblemQuickGuide {
   const ProblemQuickGuide({
     required this.steps,
@@ -727,6 +741,79 @@ Best regards,
           'Replace old school/work emails and expired phone numbers before you actually need an urgent password reset.',
       category: 'Recovery',
       impact: 'Medium impact',
+    ),
+  ];
+
+  static const List<FaqItem> faqItems = <FaqItem>[
+    FaqItem(
+      id: 'faq_passwords',
+      question: 'Does RegainID ever ask for or store my real passwords?',
+      answer:
+          'No. RegainID works offline and stores only recovery checklists, masked hints (like k***@gmail.com), and notes on your device. Never enter real passwords, OTP codes, PINs, or backup keys into any case field.',
+      category: 'Security',
+    ),
+    FaqItem(
+      id: 'faq_unlock_direct',
+      question: 'Can RegainID directly unlock my account for me?',
+      answer:
+          'No independent app can directly unlock accounts on Google, Meta, Apple, WhatsApp, or Snapchat. RegainID guides you through the exact official recovery process, gives you personalized checklists, appeal drafts, and verified HTTPS portal links.',
+      category: 'Recovery',
+    ),
+    FaqItem(
+      id: 'faq_wait_time',
+      question: 'How long does recovering a locked account usually take?',
+      answer:
+          'Simple password resets take minutes. Disabled appeals, hacked accounts, or lost 2FA reviews usually take 1–7 business days. Apple Account recovery holds can take up to 14 days depending on security checks.',
+      category: 'Recovery',
+    ),
+    FaqItem(
+      id: 'faq_scam_dms',
+      question: 'Someone DMed me offering to unlock my account for a fee. Is it real?',
+      answer:
+          'No—that is a common recovery scam. Legitimate support teams never contact you via DMs or accept gift cards, cryptocurrency, or direct money transfers. Use only the official HTTPS links listed inside RegainID.',
+      category: 'Security',
+    ),
+    FaqItem(
+      id: 'faq_official_url',
+      question: 'Why should I double-check the official recovery website URL?',
+      answer:
+          'Phishing pages often mimic real logos using lookalike spelling (such as g00gle or paypa1). Checking the exact domain prevents attackers from stealing your credentials during recovery.',
+      category: 'Security',
+    ),
+    FaqItem(
+      id: 'faq_lost_2fa_phone',
+      question: 'What if I lost both my phone and my 2FA backup codes?',
+      answer:
+          'Start by checking any previously signed-in laptop or tablet. If none are available, contact your carrier to replace your SIM (if SMS works) or use the official identity-verification appeal form with your original email.',
+      category: 'Recovery',
+    ),
+    FaqItem(
+      id: 'faq_autosave',
+      question: 'Is my recovery progress saved automatically?',
+      answer:
+          'Yes! Checked steps, case notes, appeal drafts, security tips, and even unfinished Recovery Wizard drafts are saved automatically in local device storage.',
+      category: 'App & Data',
+    ),
+    FaqItem(
+      id: 'faq_local_reset',
+      question: 'How do I reset my local RegainID app password?',
+      answer:
+          'On the Sign In screen, tap "Forgot password?", enter your registered email, and use the generated 6-digit offline demo verification code to set a new local password.',
+      category: 'Account',
+    ),
+    FaqItem(
+      id: 'faq_appeals',
+      question: 'Where do I find copyable appeal messages?',
+      answer:
+          'Every recovery case generates a custom draft inside its "Appeal" tab. You can also browse general appeal templates inside the Guide tab or via the Home search bar.',
+      category: 'Recovery',
+    ),
+    FaqItem(
+      id: 'faq_clear_data',
+      question: 'How can I delete all saved cases and reset the app?',
+      answer:
+          'Go to the Guide tab, scroll to "Appearance & local data", and tap "Clear data". This permanently deletes all recovery cases and notes stored on this device.',
+      category: 'App & Data',
     ),
   ];
 

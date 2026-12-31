@@ -115,6 +115,15 @@ void main() {
       expect(strong.score, greaterThan(weak.score));
     });
 
+    test('provides comprehensive FAQ items for help and support', () {
+      expect(RecoveryTemplates.faqItems.length, greaterThanOrEqualTo(10));
+      for (final faq in RecoveryTemplates.faqItems) {
+        expect(faq.question, isNotEmpty);
+        expect(faq.answer, isNotEmpty);
+        expect(faq.category, isNotEmpty);
+      }
+    });
+
     test('builds appeal draft containing platform and masked hint', () {
       final draft = RecoveryTemplates.buildAppealDraft(
         platformName: 'GitHub',

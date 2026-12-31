@@ -4,6 +4,7 @@ import '../models/lock_reason.dart';
 import '../models/platform_template.dart';
 import '../providers/regain_id_controller.dart';
 import '../screens/case_detail_screen.dart';
+import '../screens/help_support_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/official_links_screen.dart';
 import '../screens/problem_instructions_screen.dart';
@@ -102,6 +103,21 @@ abstract final class AppRoutes {
         builder: (_) => ProfileScreen(
           controller: controller,
           onResumeWizard: onResumeWizard,
+        ),
+      ),
+    );
+  }
+
+  static Future<void> openHelpSupport(
+    BuildContext context, {
+    required RegainIdController controller,
+    required ValueChanged<PlatformTemplate> onStartPlatformRecovery,
+  }) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HelpSupportScreen(
+          controller: controller,
+          onStartPlatformRecovery: onStartPlatformRecovery,
         ),
       ),
     );
