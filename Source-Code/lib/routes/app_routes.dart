@@ -13,14 +13,37 @@ import '../screens/recovery_history_screen.dart';
 import '../screens/security_tips_screen.dart';
 
 abstract final class AppRoutes {
+  static Route<T> _smoothRoute<T>(Widget page) {
+    return PageRouteBuilder<T>(
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 240),
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        final slide = Tween<Offset>(
+          begin: const Offset(0.06, 0),
+          end: Offset.zero,
+        ).animate(curved);
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+    );
+  }
+
   static Future<void> openCaseDetail(
     BuildContext context, {
     required RegainIdController controller,
     required String caseId,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CaseDetailScreen(
+      _smoothRoute<void>(
+        CaseDetailScreen(
           controller: controller,
           caseId: caseId,
         ),
@@ -34,8 +57,8 @@ abstract final class AppRoutes {
     required ValueChanged<LockReason> onStartRecovery,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ProblemInstructionsScreen(
+      _smoothRoute<void>(
+        ProblemInstructionsScreen(
           initialReason: reason,
           onStartRecovery: onStartRecovery,
         ),
@@ -48,8 +71,8 @@ abstract final class AppRoutes {
     required ValueChanged<PlatformTemplate> onStartRecovery,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => OfficialLinksScreen(
+      _smoothRoute<void>(
+        OfficialLinksScreen(
           onStartRecovery: onStartRecovery,
         ),
       ),
@@ -61,9 +84,7 @@ abstract final class AppRoutes {
     required RegainIdController controller,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SecurityTipsScreen(controller: controller),
-      ),
+      _smoothRoute<void>(SecurityTipsScreen(controller: controller)),
     );
   }
 
@@ -72,9 +93,7 @@ abstract final class AppRoutes {
     required RegainIdController controller,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RecoveryHistoryScreen(controller: controller),
-      ),
+      _smoothRoute<void>(RecoveryHistoryScreen(controller: controller)),
     );
   }
 
@@ -84,8 +103,8 @@ abstract final class AppRoutes {
     required VoidCallback onResumeWizard,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NotificationsScreen(
+      _smoothRoute<void>(
+        NotificationsScreen(
           controller: controller,
           onResumeWizard: onResumeWizard,
         ),
@@ -99,8 +118,8 @@ abstract final class AppRoutes {
     required VoidCallback onResumeWizard,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ProfileScreen(
+      _smoothRoute<void>(
+        ProfileScreen(
           controller: controller,
           onResumeWizard: onResumeWizard,
         ),
@@ -114,8 +133,8 @@ abstract final class AppRoutes {
     required ValueChanged<PlatformTemplate> onStartPlatformRecovery,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => HelpSupportScreen(
+      _smoothRoute<void>(
+        HelpSupportScreen(
           controller: controller,
           onStartPlatformRecovery: onStartPlatformRecovery,
         ),

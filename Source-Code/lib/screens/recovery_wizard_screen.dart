@@ -347,10 +347,31 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
               ),
             ),
           ],
-          if (_stepIndex == 0) _buildPlatformStep(context),
-          if (_stepIndex == 1) _buildReasonStep(context),
-          if (_stepIndex == 2) _buildDetailsStep(context),
-          if (_stepIndex == 3) _buildReviewStep(context),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final slide = Tween<Offset>(
+                begin: const Offset(0.04, 0),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: slide, child: child),
+              );
+            },
+            child: KeyedSubtree(
+              key: ValueKey<int>(_stepIndex),
+              child: _stepIndex == 0
+                  ? _buildPlatformStep(context)
+                  : _stepIndex == 1
+                      ? _buildReasonStep(context)
+                      : _stepIndex == 2
+                          ? _buildDetailsStep(context)
+                          : _buildReviewStep(context),
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(

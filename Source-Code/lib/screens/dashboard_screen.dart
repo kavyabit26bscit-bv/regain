@@ -10,6 +10,7 @@ import '../models/recovery_case.dart';
 import '../providers/regain_id_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
+import '../widgets/animated_entrance.dart';
 import '../widgets/case_card.dart';
 import '../widgets/platform_avatar.dart';
 import '../widgets/recovery_progress_bar.dart';
@@ -527,7 +528,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ] else ...[
             // Hero Banner
-            Container(
+            FadeSlideIn(
+              child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
@@ -647,10 +649,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ],
               ),
+              ),
             ),
             const SizedBox(height: 18),
             // Metrics Row
-            Row(
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 55),
+              child: Row(
               children: [
                 Expanded(
                   child: _MetricTile(
@@ -679,10 +684,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
               ],
+              ),
             ),
             if (widget.controller.cases.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Card(
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 100),
+                child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: RecoveryProgressBar(
@@ -695,6 +703,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     subtitle:
                         '${widget.controller.totalCompletedSteps} of ${widget.controller.totalStepsCount} tasks completed across ${widget.controller.cases.length} case${widget.controller.cases.length == 1 ? '' : 's'}',
                   ),
+                ),
                 ),
               ),
             ],

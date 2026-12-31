@@ -139,7 +139,22 @@ class _RegainIdAppState extends State<RegainIdApp> {
         } else {
           activeHome = Scaffold(
             key: const ValueKey<String>('shell'),
-            body: IndexedStack(index: _selectedIndex, children: pages),
+            body: TweenAnimationBuilder<double>(
+              key: ValueKey<int>(_selectedIndex),
+              tween: Tween<double>(begin: 0.92, end: 1.0),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) {
+                return Opacity(
+                  opacity: value.clamp(0.0, 1.0),
+                  child: Transform.translate(
+                    offset: Offset(0, (1.0 - value) * 90),
+                    child: child,
+                  ),
+                );
+              },
+              child: IndexedStack(index: _selectedIndex, children: pages),
+            ),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _selectedIndex,
               onDestinationSelected: (index) =>
@@ -180,6 +195,18 @@ class _RegainIdAppState extends State<RegainIdApp> {
           themeAnimationCurve: Curves.easeInOut,
           home: AnimatedSwitcher(
             duration: const Duration(milliseconds: 420),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final slide = Tween<Offset>(
+                begin: const Offset(0, 0.025),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: slide, child: child),
+              );
+            },
             child: activeHome,
           ),
         );
