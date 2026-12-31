@@ -11,6 +11,7 @@ import '../screens/problem_instructions_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/recovery_history_screen.dart';
 import '../screens/security_tips_screen.dart';
+import '../screens/settings_screen.dart';
 
 abstract final class AppRoutes {
   static Route<T> _smoothRoute<T>(Widget page) {
@@ -136,6 +137,23 @@ abstract final class AppRoutes {
       _smoothRoute<void>(
         HelpSupportScreen(
           controller: controller,
+          onStartPlatformRecovery: onStartPlatformRecovery,
+        ),
+      ),
+    );
+  }
+
+  static Future<void> openSettings(
+    BuildContext context, {
+    required RegainIdController controller,
+    required VoidCallback onResumeWizard,
+    required ValueChanged<PlatformTemplate> onStartPlatformRecovery,
+  }) {
+    return Navigator.of(context).push(
+      _smoothRoute<void>(
+        SettingsScreen(
+          controller: controller,
+          onResumeWizard: onResumeWizard,
           onStartPlatformRecovery: onStartPlatformRecovery,
         ),
       ),

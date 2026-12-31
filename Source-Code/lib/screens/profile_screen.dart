@@ -105,6 +105,16 @@ class ProfileScreen extends StatelessWidget {
                   onPressed: () => _showEditNameDialog(context),
                   icon: const Icon(Icons.edit_outlined),
                 ),
+              IconButton(
+                tooltip: 'Settings',
+                onPressed: () => AppRoutes.openSettings(
+                  context,
+                  controller: controller,
+                  onResumeWizard: onResumeWizard,
+                  onStartPlatformRecovery: (_) => onResumeWizard(),
+                ),
+                icon: const Icon(Icons.settings_outlined),
+              ),
             ],
           ),
           body: ListView(

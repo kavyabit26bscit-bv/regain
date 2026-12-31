@@ -99,7 +99,22 @@ class _GuideScreenState extends State<GuideScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Recovery Guide')),
+      appBar: AppBar(
+        title: const Text('Recovery Guide'),
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () => AppRoutes.openSettings(
+              context,
+              controller: widget.controller,
+              onResumeWizard: () {},
+              onStartPlatformRecovery: (platform) =>
+                  widget.onStartPlatformRecovery?.call(platform),
+            ),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
