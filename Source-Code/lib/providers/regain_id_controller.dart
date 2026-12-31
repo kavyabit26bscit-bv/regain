@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/platform_catalog.dart';
 import '../data/recovery_templates.dart';
+import '../models/app_notification.dart';
 import '../models/lock_reason.dart';
 import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
@@ -24,6 +25,9 @@ class RegainIdController extends ChangeNotifier {
 
   final List<RecoveryCase> _cases = <RecoveryCase>[];
   final Set<String> _completedSecurityTips = <String>{};
+  final Set<String> _readNotificationIds = <String>{};
+  final Set<String> _dismissedNotificationIds = <String>{};
+  bool _notificationsEnabled = true;
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasCompletedOnboarding = false;
   UserAccount? _currentUser;
@@ -47,6 +51,113 @@ class RegainIdController extends ChangeNotifier {
   WizardDraft? get wizardDraft => _wizardDraft;
 
   DateTime? get lastSavedAt => _lastSavedAt;
+
+  bool get notificationsEnabled => _notificationsEnabled;
+
+  List<AppNotification> get pendingNotifications {
+    if (!_notificationsEnabled) {
+      return const <AppNotification>[];
+    }
+    final items = <AppNotification>[];
+
+    for (final c in _cases) {
+      if (c.status == CaseStatus.recovered) {
+        continue;
+      }
+      final pending = c.steps.where((step) => !step.isCompleted).toList();
+      if (c.status == CaseStatus.waiting) {
+        final id = 'notif_wait_${c.id}';
+        if (!_dismissedNotificationIds.contains(id)) {
+          items.add(
+            AppNotification(
+              id: id,
+              title: 'Check ticket reply: ${c.platformName}',
+              body:
+                  'Your ${c.accountLabel} case is waiting review (typical wait: ${c.typicalWaitTime}).',
+              severity: NotificationSeverity.warning,
+              target: NotificationTarget.caseDetail,
+              timestamp: c.updatedAt,
+              caseId: c.id,
+              isRead: _readNotificationIds.contains(id),
+            ),
+          );
+        }
+      } else if (pending.isNotEmpty) {
+        final nextCritical = pending.where((s) => s.isCritical).toList();
+        final nextStep =
+            nextCritical.isNotEmpty ? nextCritical.first : pending.first;
+        final isUrgent = c.urgency == CaseUrgency.critical ||
+            c.urgency == CaseUrgency.high;
+        final id = 'notif_step_${c.id}_${nextStep.id}';
+        if (!_dismissedNotificationIds.contains(id)) {
+          items.add(
+            AppNotification(
+              id: id,
+              title: isUrgent
+                  ? 'Pending task (${c.urgency.label}): ${c.platformName}'
+                  : 'Next step: ${c.platformName}',
+              body:
+                  '${nextStep.title} (${pending.length} pending task${pending.length == 1 ? '' : 's'} left).',
+              severity: c.urgency == CaseUrgency.critical
+                  ? NotificationSeverity.critical
+                  : (isUrgent
+                      ? NotificationSeverity.warning
+                      : NotificationSeverity.info),
+              target: NotificationTarget.caseDetail,
+              timestamp: c.updatedAt,
+              caseId: c.id,
+              isRead: _readNotificationIds.contains(id),
+            ),
+          );
+        }
+      }
+    }
+
+    if (_wizardDraft != null) {
+      final id = 'notif_draft_${_wizardDraft!.platformId}';
+      if (!_dismissedNotificationIds.contains(id)) {
+        final platform = PlatformCatalog.byId(_wizardDraft!.platformId);
+        items.add(
+          AppNotification(
+            id: id,
+            title: 'Unfinished recovery draft',
+            body:
+                'Continue your saved ${platform.name} wizard from step ${_wizardDraft!.stepIndex + 1} of 4.',
+            severity: NotificationSeverity.info,
+            target: NotificationTarget.wizard,
+            timestamp: _wizardDraft!.updatedAt,
+            isRead: _readNotificationIds.contains(id),
+          ),
+        );
+      }
+    }
+
+    final remainingTips =
+        RecoveryTemplates.securityTips.length - _completedSecurityTips.length;
+    if (remainingTips > 0) {
+      const id = 'notif_security_habits';
+      if (!_dismissedNotificationIds.contains(id)) {
+        items.add(
+          AppNotification(
+            id: id,
+            title: 'Strengthen your account security',
+            body:
+                '$remainingTips protection tip${remainingTips == 1 ? '' : 's'} left to reach a 100% security score.',
+            severity: NotificationSeverity.info,
+            target: NotificationTarget.securityTips,
+            timestamp: _lastSavedAt ?? DateTime.now(),
+            isRead: _readNotificationIds.contains(id),
+          ),
+        );
+      }
+    }
+
+    items.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return items;
+  }
+
+  int get unreadNotificationsCount =>
+      pendingNotifications.where((item) => !item.isRead).length;
 
   bool get isLoaded => _isLoaded;
 
@@ -111,6 +222,15 @@ class RegainIdController extends ChangeNotifier {
       ..addAll(savedTips);
     _wizardDraft = await _storage.loadWizardDraft();
     _lastSavedAt = await _storage.loadLastSavedAt();
+    _notificationsEnabled = await _storage.loadNotificationsEnabled();
+    final readIds = await _storage.loadReadNotificationIds();
+    final dismissedIds = await _storage.loadDismissedNotificationIds();
+    _readNotificationIds
+      ..clear()
+      ..addAll(readIds);
+    _dismissedNotificationIds
+      ..clear()
+      ..addAll(dismissedIds);
     _currentUser = await _auth.loadActiveAccount();
     _isGuestMode = _currentUser == null && await _auth.isGuestMode();
     final storedCases = await _storage.loadCases();
@@ -222,6 +342,39 @@ class RegainIdController extends ChangeNotifier {
   Future<void> clearWizardDraft() async {
     _wizardDraft = null;
     await _storage.clearWizardDraft();
+    notifyListeners();
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    _notificationsEnabled = enabled;
+    await _storage.saveNotificationsEnabled(enabled);
+    notifyListeners();
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    if (_readNotificationIds.add(id)) {
+      await _storage.saveReadNotificationIds(_readNotificationIds);
+      notifyListeners();
+    }
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    for (final item in pendingNotifications) {
+      _readNotificationIds.add(item.id);
+    }
+    await _storage.saveReadNotificationIds(_readNotificationIds);
+    notifyListeners();
+  }
+
+  Future<void> dismissNotification(String id) async {
+    _dismissedNotificationIds.add(id);
+    await _storage.saveDismissedNotificationIds(_dismissedNotificationIds);
+    notifyListeners();
+  }
+
+  Future<void> restoreDismissedNotifications() async {
+    _dismissedNotificationIds.clear();
+    await _storage.saveDismissedNotificationIds(_dismissedNotificationIds);
     notifyListeners();
   }
 

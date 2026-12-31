@@ -14,6 +14,11 @@ abstract final class AppConstants {
   static const String storageSecurityTipsKey = 'regainid.security_tips_done.v1';
   static const String storageWizardDraftKey = 'regainid.wizard_draft.v1';
   static const String storageLastSavedKey = 'regainid.last_saved_at.v1';
+  static const String storageNotificationsEnabledKey =
+      'regainid.notifications_enabled.v1';
+  static const String storageReadNotifIdsKey = 'regainid.read_notif_ids.v1';
+  static const String storageDismissedNotifIdsKey =
+      'regainid.dismissed_notif_ids.v1';
 
   static const String privacyNotice =
       'RegainID works offline and stores only recovery checklists, masked hints, '

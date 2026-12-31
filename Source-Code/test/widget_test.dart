@@ -203,6 +203,20 @@ void main() {
       await controller.clearWizardDraft();
       expect(controller.wizardDraft, isNull);
 
+      expect(controller.pendingNotifications, isNotEmpty);
+      final firstNotif = controller.pendingNotifications.first;
+      await controller.markNotificationRead(firstNotif.id);
+      expect(
+        controller.pendingNotifications
+            .firstWhere((n) => n.id == firstNotif.id)
+            .isRead,
+        isTrue,
+      );
+      await controller.setNotificationsEnabled(false);
+      expect(controller.pendingNotifications, isEmpty);
+      await controller.setNotificationsEnabled(true);
+      expect(controller.pendingNotifications, isNotEmpty);
+
       await controller.deleteCase(created.id);
       expect(controller.findCaseById(created.id), isNull);
     });

@@ -378,6 +378,21 @@ class _GuideScreenState extends State<GuideScreen> {
                         widget.controller.setThemeMode(values.first),
                   ),
                   const Divider(height: 28),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: widget.controller.notificationsEnabled,
+                    onChanged: widget.controller.setNotificationsEnabled,
+                    title: Text(
+                      'Pending task reminders',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Show in-app alerts for pending steps and waiting tickets',
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(

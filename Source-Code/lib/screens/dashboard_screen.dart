@@ -349,6 +349,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(width: 8),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  IconButton.filledTonal(
+                    tooltip: 'Task notifications',
+                    style: IconButton.styleFrom(
+                      backgroundColor: colors.primaryContainer,
+                      foregroundColor: colors.primary,
+                      minimumSize: const Size(42, 42),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () => AppRoutes.openNotifications(
+                      context,
+                      controller: widget.controller,
+                      onResumeWizard: widget.onStartRecovery,
+                    ),
+                    icon: const Icon(Icons.notifications_outlined, size: 22),
+                  ),
+                  if (widget.controller.unreadNotificationsCount > 0)
+                    Positioned(
+                      right: -2,
+                      top: -2,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.danger,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: theme.scaffoldBackgroundColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          '${widget.controller.unreadNotificationsCount}',
+                          style: const TextStyle(
+                            color: AppTheme.pureWhite,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 8),
               Container(
                 width: 42,
                 height: 42,

@@ -123,6 +123,43 @@ class StorageService {
     );
   }
 
+  Future<bool> loadNotificationsEnabled() async {
+    final prefs = await _prefs();
+    return prefs.getBool(AppConstants.storageNotificationsEnabledKey) ?? true;
+  }
+
+  Future<void> saveNotificationsEnabled(bool enabled) async {
+    final prefs = await _prefs();
+    await prefs.setBool(AppConstants.storageNotificationsEnabledKey, enabled);
+  }
+
+  Future<Set<String>> loadReadNotificationIds() async {
+    final prefs = await _prefs();
+    return prefs.getStringList(AppConstants.storageReadNotifIdsKey)?.toSet() ??
+        <String>{};
+  }
+
+  Future<void> saveReadNotificationIds(Set<String> ids) async {
+    final prefs = await _prefs();
+    await prefs.setStringList(AppConstants.storageReadNotifIdsKey, ids.toList());
+  }
+
+  Future<Set<String>> loadDismissedNotificationIds() async {
+    final prefs = await _prefs();
+    return prefs
+            .getStringList(AppConstants.storageDismissedNotifIdsKey)
+            ?.toSet() ??
+        <String>{};
+  }
+
+  Future<void> saveDismissedNotificationIds(Set<String> ids) async {
+    final prefs = await _prefs();
+    await prefs.setStringList(
+      AppConstants.storageDismissedNotifIdsKey,
+      ids.toList(),
+    );
+  }
+
   Future<ThemeMode> loadThemeMode() async {
     final prefs = await _prefs();
     final raw = prefs.getString(AppConstants.storageThemeModeKey);
