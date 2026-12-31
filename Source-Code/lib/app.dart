@@ -35,6 +35,7 @@ class _RegainIdAppState extends State<RegainIdApp> {
   late bool _showingSplash;
   int _selectedIndex = 0;
   String? _preselectedCategoryId;
+  String? _preselectedPlatformId;
 
   @override
   void initState() {
@@ -55,9 +56,10 @@ class _RegainIdAppState extends State<RegainIdApp> {
     super.dispose();
   }
 
-  void _openRecoveryWizard({String? categoryId}) {
+  void _openRecoveryWizard({String? categoryId, String? platformId}) {
     setState(() {
       _preselectedCategoryId = categoryId;
+      _preselectedPlatformId = platformId;
       _selectedIndex = 1;
     });
   }
@@ -71,14 +73,19 @@ class _RegainIdAppState extends State<RegainIdApp> {
           DashboardScreen(
             controller: _controller,
             onStartRecovery: () => _openRecoveryWizard(),
-            onCategoryTap: (category) => _openRecoveryWizard(categoryId: category.name),
+            onPlatformTap: (platform) =>
+                _openRecoveryWizard(platformId: platform.id),
+            onCategoryTap: (category) =>
+                _openRecoveryWizard(categoryId: category.name),
             onOpenCases: () => setState(() => _selectedIndex = 2),
           ),
           RecoveryWizardScreen(
             controller: _controller,
             initialCategoryId: _preselectedCategoryId,
+            initialPlatformId: _preselectedPlatformId,
             onCaseCreated: () => setState(() {
               _preselectedCategoryId = null;
+              _preselectedPlatformId = null;
               _selectedIndex = 2;
             }),
           ),

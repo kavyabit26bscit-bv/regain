@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:regainid/app.dart';
@@ -212,10 +213,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('RegainID'), findsOneWidget);
+    expect(find.textContaining('Good '), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Recover'), findsOneWidget);
     expect(find.text('Cases'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'GitHub');
+    await tester.pumpAndSettle();
+    expect(find.text('GitHub'), findsWidgets);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Recover'));
     await tester.pumpAndSettle();

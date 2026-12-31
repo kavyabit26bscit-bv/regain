@@ -16,11 +16,13 @@ class RecoveryWizardScreen extends StatefulWidget {
     required this.controller,
     required this.onCaseCreated,
     this.initialCategoryId,
+    this.initialPlatformId,
   });
 
   final RegainIdController controller;
   final VoidCallback onCaseCreated;
   final String? initialCategoryId;
+  final String? initialPlatformId;
 
   @override
   State<RecoveryWizardScreen> createState() => _RecoveryWizardScreenState();
@@ -43,26 +45,31 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
   @override
   void initState() {
     super.initState();
-    _applyInitialCategory();
+    _applyInitialSelections();
   }
 
   @override
   void didUpdateWidget(covariant RecoveryWizardScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialCategoryId != oldWidget.initialCategoryId &&
-        widget.initialCategoryId != null) {
+    if ((widget.initialCategoryId != oldWidget.initialCategoryId &&
+            widget.initialCategoryId != null) ||
+        (widget.initialPlatformId != oldWidget.initialPlatformId &&
+            widget.initialPlatformId != null)) {
       setState(() {
-        _stepIndex = 0;
-        _applyInitialCategory();
+        _stepIndex = widget.initialPlatformId != null ? 1 : 0;
+        _applyInitialSelections();
       });
     }
   }
 
-  void _applyInitialCategory() {
+  void _applyInitialSelections() {
     if (widget.initialCategoryId != null) {
       _selectedCategory = PlatformCategory.fromName(widget.initialCategoryId);
     } else {
       _selectedCategory = null;
+    }
+    if (widget.initialPlatformId != null) {
+      _selectedPlatform = PlatformCatalog.byId(widget.initialPlatformId!);
     }
   }
 

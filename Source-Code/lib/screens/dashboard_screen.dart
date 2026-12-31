@@ -1,42 +1,111 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../data/platform_catalog.dart';
 import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
 import '../providers/regain_id_controller.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/case_card.dart';
+import '../widgets/platform_avatar.dart';
 import '../widgets/regain_id_logo.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.controller,
     required this.onStartRecovery,
+    required this.onPlatformTap,
     required this.onCategoryTap,
     required this.onOpenCases,
   });
 
   final RegainIdController controller;
   final VoidCallback onStartRecovery;
+  final ValueChanged<PlatformTemplate> onPlatformTap;
   final ValueChanged<PlatformCategory> onCategoryTap;
   final VoidCallback onOpenCases;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _greetingPrefix() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) {
+      return 'Good morning';
+    }
+    if (hour < 17) {
+      return 'Good afternoon';
+    }
+    return 'Good evening';
+  }
+
+  String _welcomeTitle() {
+    final fullName = widget.controller.currentUser?.fullName.trim() ?? '';
+    if (fullName.isEmpty) {
+      return _greetingPrefix();
+    }
+    final firstName = fullName.split(RegExp(r'\s+')).first;
+    return '${_greetingPrefix()}, $firstName';
+  }
+
+  String _userInitials() {
+    final fullName = widget.controller.currentUser?.fullName.trim() ?? '';
+    if (fullName.isEmpty) {
+      return 'ID';
+    }
+    final parts = fullName.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final activeCases = controller.cases
-        .where((item) => item.status != CaseStatus.recovered)
-        .take(3)
-        .toList();
-    final readinessPercent = (controller.overallProgress * 100).round();
+    final query = _searchController.text.trim().toLowerCase();
+    final isSearching = query.isNotEmpty;
+
+    final matchedCases = isSearching
+        ? widget.controller.cases.where((item) {
+            return item.platformName.toLowerCase().contains(query) ||
+                item.accountLabel.toLowerCase().contains(query) ||
+                item.maskedHint.toLowerCase().contains(query) ||
+                item.lockReason.label.toLowerCase().contains(query);
+          }).toList()
+        : widget.controller.cases
+            .where((item) => item.status != CaseStatus.recovered)
+            .take(3)
+            .toList();
+
+    final matchedPlatforms = isSearching
+        ? PlatformCatalog.platforms.where((platform) {
+            return platform.name.toLowerCase().contains(query) ||
+                platform.officialDomain.toLowerCase().contains(query) ||
+                platform.category.label.toLowerCase().contains(query);
+          }).toList()
+        : PlatformCatalog.platforms.take(6).toList();
+
+    final readinessPercent = (widget.controller.overallProgress * 100).round();
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
+          // Brand + Personalized Welcome Header
           Row(
             children: [
               const RegainIdLogo(size: 44, showGlow: false),
@@ -47,284 +116,556 @@ class DashboardScreen extends StatelessWidget {
                   children: [
                     Text(
                       AppConstants.appName,
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
+                        color: colors.primary,
+                        letterSpacing: 0.3,
                       ),
                     ),
                     Text(
-                      AppConstants.appTagline,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                      _welcomeTitle(),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.4,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppTheme.obsidian,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppTheme.electricBlue.withValues(alpha: 0.5),
+                    width: 1.3,
+                  ),
+                ),
+                child: Text(
+                  _userInitials(),
+                  style: const TextStyle(
+                    color: AppTheme.pureWhite,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 6),
+          Text(
+            'Welcome back! Search a platform or track your locked-account recovery plans.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Search Bar
           Container(
-            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.obsidian,
-                  Color(0xFF0F2557),
-                  AppTheme.royalBlue,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(
-                color: AppTheme.electricBlue.withValues(alpha: 0.35),
-              ),
+              borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.obsidian.withValues(alpha: 0.24),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
+                  color: AppTheme.obsidian.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.25 : 0.05,
+                  ),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search Google, Instagram, GitHub, or your cases...',
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: colors.primary,
+                ),
+                suffixIcon: isSearching
+                    ? IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                      )
+                    : Container(
+                        margin: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.shield_outlined,
+                          size: 16,
+                          color: colors.primary,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (isSearching) ...[
+            _buildSearchResults(
+              context,
+              query: _searchController.text.trim(),
+              matchedPlatforms: matchedPlatforms,
+              matchedCases: matchedCases,
+            ),
+          ] else ...[
+            // Hero Banner
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppTheme.obsidian,
+                    Color(0xFF0F2557),
+                    AppTheme.royalBlue,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: AppTheme.electricBlue.withValues(alpha: 0.35),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.obsidian.withValues(alpha: 0.24),
+                    blurRadius: 24,
+                    offset: const Offset(0, 12),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.pureWhite.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: AppTheme.pureWhite.withValues(alpha: 0.22),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.pureWhite.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppTheme.pureWhite.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.shield_rounded,
+                          size: 13,
+                          color: Color(0xFF93C5FD),
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'LOCKED OUT? START HERE',
+                          style: TextStyle(
+                            color: AppTheme.pureWhite,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.9,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Build a safe, step-by-step recovery plan in minutes',
+                    style: TextStyle(
+                      color: AppTheme.pureWhite,
+                      fontSize: 22,
+                      height: 1.22,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Pick your platform, log what proofs you have, and get a tailored checklist plus appeal draft—100% offline.',
+                    style: TextStyle(
+                      color: Color(0xFFDBEAFE),
+                      fontSize: 13.5,
+                      height: 1.42,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: widget.onStartRecovery,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.pureWhite,
+                          foregroundColor: AppTheme.obsidian,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 13,
+                          ),
+                        ),
+                        icon: const Icon(Icons.add_moderator_rounded, size: 19),
+                        label: const Text(
+                          'Start recovery',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: widget.onOpenCases,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.pureWhite,
+                          side: BorderSide(
+                            color: AppTheme.pureWhite.withValues(alpha: 0.4),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
+                        ),
+                        icon: const Icon(Icons.folder_open_rounded, size: 18),
+                        label: const Text('View cases'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            // Metrics Row
+            Row(
+              children: [
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Active cases',
+                    value: '${widget.controller.activeCasesCount}',
+                    icon: Icons.pending_actions_rounded,
+                    accent: AppTheme.info,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Urgent',
+                    value: '${widget.controller.urgentCasesCount}',
+                    icon: Icons.priority_high_rounded,
+                    accent: AppTheme.danger,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MetricTile(
+                    label: 'Avg progress',
+                    value: '$readinessPercent%',
+                    icon: Icons.insights_rounded,
+                    accent: AppTheme.success,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            // Popular Platforms Strip
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Popular platforms',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                TextButton(
+                  onPressed: widget.onStartRecovery,
+                  child: const Text('Browse all'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 106,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: matchedPlatforms.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final platform = matchedPlatforms[index];
+                  return SizedBox(
+                    width: 108,
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => widget.onPlatformTap(platform),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 12,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              PlatformAvatar(
+                                platform: platform,
+                                size: 42,
+                                iconSize: 21,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                platform.name.split(' / ').first,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              'Quick start by category',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: PlatformCategory.values
+                  .where((cat) => cat != PlatformCategory.other)
+                  .map(
+                    (category) => ActionChip(
+                      avatar: Icon(category.icon, size: 17, color: colors.primary),
+                      label: Text(category.label),
+                      onPressed: () => widget.onCategoryTap(category),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Active recovery plans',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (widget.controller.cases.isNotEmpty)
+                  TextButton(
+                    onPressed: widget.onOpenCases,
+                    child: const Text('See all'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (matchedCases.isEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
                     children: [
                       Icon(
-                        Icons.shield_rounded,
-                        size: 13,
-                        color: Color(0xFF93C5FD),
+                        Icons.shield_outlined,
+                        size: 40,
+                        color: colors.primary.withValues(alpha: 0.7),
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(height: 10),
                       Text(
-                        'LOCKED OUT? START HERE',
-                        style: TextStyle(
-                          color: AppTheme.pureWhite,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.9,
+                        'No active lockouts',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Start a guided recovery case whenever an account gets locked or compromised.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Build a safe, step-by-step recovery plan in minutes',
-                  style: TextStyle(
-                    color: AppTheme.pureWhite,
-                    fontSize: 22,
-                    height: 1.22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
+              )
+            else
+              ...matchedCases.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: CaseCard(
+                    recoveryCase: item,
+                    onTap: () => AppRoutes.openCaseDetail(
+                      context,
+                      controller: widget.controller,
+                      caseId: item.id,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Pick your platform, log what proofs you have, and get a tailored checklist plus appeal draft—100% offline.',
-                  style: TextStyle(
-                    color: Color(0xFFDBEAFE),
-                    fontSize: 13.5,
-                    height: 1.42,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: onStartRecovery,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.pureWhite,
-                        foregroundColor: AppTheme.obsidian,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 13,
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_moderator_rounded, size: 19),
-                      label: const Text(
-                        'Start recovery',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: onOpenCases,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.pureWhite,
-                        side: BorderSide(
-                          color: AppTheme.pureWhite.withValues(alpha: 0.4),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 13,
-                        ),
-                      ),
-                      icon: const Icon(Icons.folder_open_rounded, size: 18),
-                      label: const Text('View cases'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _MetricTile(
-                  label: 'Active cases',
-                  value: '${controller.activeCasesCount}',
-                  icon: Icons.pending_actions_rounded,
-                  accent: AppTheme.info,
+              ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: colors.primaryContainer.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.18),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MetricTile(
-                  label: 'Urgent',
-                  value: '${controller.urgentCasesCount}',
-                  icon: Icons.priority_high_rounded,
-                  accent: AppTheme.danger,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MetricTile(
-                  label: 'Avg progress',
-                  value: '$readinessPercent%',
-                  icon: Icons.insights_rounded,
-                  accent: AppTheme.success,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Text(
-            'Quick start by category',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: PlatformCategory.values
-                .where((cat) => cat != PlatformCategory.other)
-                .map(
-                  (category) => ActionChip(
-                    avatar: Icon(category.icon, size: 17, color: colors.primary),
-                    label: Text(category.label),
-                    onPressed: () => onCategoryTap(category),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Active recovery plans',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              if (controller.cases.isNotEmpty)
-                TextButton(
-                  onPressed: onOpenCases,
-                  child: const Text('See all'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (activeCases.isEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 40,
-                      color: colors.primary.withValues(alpha: 0.7),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'No active lockouts',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Start a guided recovery case whenever an account gets locked or compromised.',
-                      textAlign: TextAlign.center,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lock_outline_rounded, size: 18, color: colors.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      AppConstants.privacyNotice,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
+                        height: 1.35,
                       ),
                     ),
-                  ],
-                ),
-              ),
-            )
-          else
-            ...activeCases.map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: CaseCard(
-                  recoveryCase: item,
-                  onTap: () => AppRoutes.openCaseDetail(
-                    context,
-                    controller: controller,
-                    caseId: item.id,
                   ),
-                ),
+                ],
               ),
             ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: colors.primaryContainer.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: colors.primary.withValues(alpha: 0.18),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchResults(
+    BuildContext context, {
+    required String query,
+    required List<PlatformTemplate> matchedPlatforms,
+    required List<RecoveryCase> matchedCases,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    if (matchedPlatforms.isEmpty && matchedCases.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Icon(
+                Icons.search_off_rounded,
+                size: 42,
+                color: colors.onSurfaceVariant.withValues(alpha: 0.7),
               ),
+              const SizedBox(height: 10),
+              Text(
+                'No matches for "$query"',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Try another platform name or start a custom recovery plan.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: widget.onStartRecovery,
+                icon: const Icon(Icons.add_moderator_rounded, size: 18),
+                label: const Text('Start custom recovery'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (matchedPlatforms.isNotEmpty) ...[
+          Text(
+            'Platforms (${matchedPlatforms.length})',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.lock_outline_rounded, size: 18, color: colors.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    AppConstants.privacyNotice,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.35,
-                    ),
+          ),
+          const SizedBox(height: 8),
+          ...matchedPlatforms.map(
+            (platform) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: PlatformAvatar(platform: platform),
+                title: Text(
+                  platform.name,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ],
+                subtitle: Text(
+                  '${platform.category.label} · ${platform.officialDomain}',
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: colors.primary,
+                ),
+                onTap: () => widget.onPlatformTap(platform),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (matchedCases.isNotEmpty) ...[
+          Text(
+            'Your recovery cases (${matchedCases.length})',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...matchedCases.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: CaseCard(
+                recoveryCase: item,
+                onTap: () => AppRoutes.openCaseDetail(
+                  context,
+                  controller: widget.controller,
+                  caseId: item.id,
+                ),
+              ),
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }
