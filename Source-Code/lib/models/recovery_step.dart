@@ -7,6 +7,7 @@ class RecoveryStep {
     required this.estimatedMinutes,
     this.isCompleted = false,
     this.isCritical = false,
+    this.matchReason = '',
   });
 
   final String id;
@@ -16,6 +17,7 @@ class RecoveryStep {
   final int estimatedMinutes;
   final bool isCompleted;
   final bool isCritical;
+  final String matchReason;
 
   RecoveryStep copyWith({
     String? id,
@@ -25,6 +27,7 @@ class RecoveryStep {
     int? estimatedMinutes,
     bool? isCompleted,
     bool? isCritical,
+    String? matchReason,
   }) {
     return RecoveryStep(
       id: id ?? this.id,
@@ -34,6 +37,7 @@ class RecoveryStep {
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       isCompleted: isCompleted ?? this.isCompleted,
       isCritical: isCritical ?? this.isCritical,
+      matchReason: matchReason ?? this.matchReason,
     );
   }
 
@@ -46,6 +50,7 @@ class RecoveryStep {
       'estimatedMinutes': estimatedMinutes,
       'isCompleted': isCompleted,
       'isCritical': isCritical,
+      'matchReason': matchReason,
     };
   }
 
@@ -58,6 +63,7 @@ class RecoveryStep {
       estimatedMinutes: (json['estimatedMinutes'] as num?)?.toInt() ?? 5,
       isCompleted: json['isCompleted'] as bool? ?? false,
       isCritical: json['isCritical'] as bool? ?? false,
+      matchReason: json['matchReason'] as String? ?? '',
     );
   }
 }

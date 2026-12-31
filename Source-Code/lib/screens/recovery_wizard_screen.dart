@@ -559,6 +559,14 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
       reason: _selectedReason,
       availableMethods: _selectedMethods.toList(),
     );
+    final readiness = RecoveryTemplates.assessReadiness(
+      reason: _selectedReason,
+      availableMethods: _selectedMethods.toList(),
+    );
+    final totalMinutes = previewSteps.fold<int>(
+      0,
+      (sum, step) => sum + step.estimatedMinutes,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -602,9 +610,54 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        // Personalized readiness card
+        Card(
+          color: colors.primaryContainer.withValues(alpha: 0.72),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: colors.primary.withValues(alpha: 0.25)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.auto_awesome_rounded, color: colors.primary, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Personalized for ${_selectedReason.shortLabel} · ${readiness.label}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  readiness.summary,
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: readiness.score,
+                    minHeight: 6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 16),
         Text(
-          'Generated checklist (${previewSteps.length} steps)',
+          'Your personalized plan (${previewSteps.length} steps · ~$totalMinutes min)',
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
@@ -632,7 +685,11 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              subtitle: Text('~${step.estimatedMinutes} min'),
+              subtitle: Text(
+                step.matchReason.isNotEmpty
+                    ? '${step.matchReason} · ~${step.estimatedMinutes} min'
+                    : '~${step.estimatedMinutes} min',
+              ),
             ),
           );
         }),

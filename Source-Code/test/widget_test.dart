@@ -63,6 +63,42 @@ void main() {
       }
     });
 
+    test('personalizes steps and readiness score from proofs and problem', () {
+      final platform = PlatformCatalog.byId('instagram');
+      final steps = RecoveryTemplates.buildSteps(
+        platform: platform,
+        reason: LockReason.disabledAppeal,
+        availableMethods: const <String>['Backup Codes', 'Trusted Device'],
+      );
+
+      expect(
+        steps.any((step) => step.matchReason == 'Uses Backup Codes'),
+        isTrue,
+      );
+      expect(
+        steps.any((step) => step.matchReason == 'Uses Trusted Device'),
+        isTrue,
+      );
+      expect(
+        steps.any((step) => step.matchReason == 'For Disabled account'),
+        isTrue,
+      );
+
+      final strong = RecoveryTemplates.assessReadiness(
+        reason: LockReason.forgotPassword,
+        availableMethods: const <String>[
+          'Recovery Email',
+          'Recovery Phone',
+          'Backup Codes',
+        ],
+      );
+      final weak = RecoveryTemplates.assessReadiness(
+        reason: LockReason.compromisedAccount,
+        availableMethods: const <String>[],
+      );
+      expect(strong.score, greaterThan(weak.score));
+    });
+
     test('builds appeal draft containing platform and masked hint', () {
       final draft = RecoveryTemplates.buildAppealDraft(
         platformName: 'GitHub',

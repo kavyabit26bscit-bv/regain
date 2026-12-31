@@ -57,7 +57,63 @@ class ProblemQuickGuide {
   final String estimatedTime;
 }
 
+class RecoveryReadiness {
+  const RecoveryReadiness({
+    required this.label,
+    required this.summary,
+    required this.score,
+  });
+
+  final String label;
+  final String summary;
+  final double score; // 0.0 to 1.0
+}
+
 abstract final class RecoveryTemplates {
+  static RecoveryReadiness assessReadiness({
+    required LockReason reason,
+    required List<String> availableMethods,
+  }) {
+    var score = 0.25;
+    if (availableMethods.contains('Recovery Email')) score += 0.20;
+    if (availableMethods.contains('Recovery Phone')) score += 0.15;
+    if (availableMethods.contains('Backup Codes')) score += 0.25;
+    if (availableMethods.contains('Trusted Device')) score += 0.18;
+    if (availableMethods.contains('Authenticator App')) score += 0.15;
+    if (availableMethods.contains('Government ID')) score += 0.15;
+    if (availableMethods.contains('Original Billing Proof')) score += 0.12;
+
+    if (reason == LockReason.compromisedAccount ||
+        reason == LockReason.disabledAppeal) {
+      score -= 0.12;
+    } else if (reason == LockReason.lostTwoFactor &&
+        !availableMethods.contains('Backup Codes')) {
+      score -= 0.10;
+    }
+
+    final clamped = score.clamp(0.15, 0.98);
+    if (clamped >= 0.72) {
+      return RecoveryReadiness(
+        label: 'Strong recovery odds',
+        summary: 'You have multiple trusted proofs ready for fast verification.',
+        score: clamped,
+      );
+    }
+    if (clamped >= 0.45) {
+      return RecoveryReadiness(
+        label: 'Moderate recovery odds',
+        summary:
+            'Follow every step carefully and avoid repeating requests to keep your review on track.',
+        score: clamped,
+      );
+    }
+    return RecoveryReadiness(
+      label: 'Manual review likely',
+      summary:
+          'Limited proofs selected—prepare extra account history details for your support appeal.',
+      score: clamped,
+    );
+  }
   static ProblemQuickGuide simpleGuideFor(LockReason reason) {
     return switch (reason) {
       LockReason.forgotPassword => const ProblemQuickGuide(
@@ -237,6 +293,7 @@ abstract final class RecoveryTemplates {
       required String tip,
       required int minutes,
       bool isCritical = false,
+      String matchReason = '',
     }) {
       steps.add(
         RecoveryStep(
@@ -246,6 +303,7 @@ abstract final class RecoveryTemplates {
           tip: tip,
           estimatedMinutes: minutes,
           isCritical: isCritical,
+          matchReason: matchReason,
         ),
       );
     }
@@ -258,6 +316,7 @@ abstract final class RecoveryTemplates {
       tip: platform.supportNote,
       minutes: 3,
       isCritical: true,
+      matchReason: platform.name.split(' / ').first,
     );
 
     if (reason == LockReason.compromisedAccount) {
@@ -268,6 +327,7 @@ abstract final class RecoveryTemplates {
         tip: 'If you suspect malware, perform recovery from a clean secondary device.',
         minutes: 8,
         isCritical: true,
+        matchReason: 'For Hacked account',
       );
       addStep(
         title: 'Secure your linked recovery email first',
@@ -276,6 +336,7 @@ abstract final class RecoveryTemplates {
         tip: 'Attackers often add hidden email filters to delete security alerts.',
         minutes: 6,
         isCritical: true,
+        matchReason: 'For Hacked account',
       );
     }
 
@@ -287,6 +348,7 @@ abstract final class RecoveryTemplates {
         tip: platform.verificationTips.first,
         minutes: 7,
         isCritical: true,
+        matchReason: 'For Lost 2FA',
       );
       addStep(
         title: 'Check secondary signed-in devices',
@@ -294,6 +356,7 @@ abstract final class RecoveryTemplates {
             'Open ${platform.name} on any laptop, tablet, or browser still signed in to approve a prompt or export recovery codes.',
         tip: 'Do not clear browser cookies on an old trusted device while recovering.',
         minutes: 5,
+        matchReason: 'For Lost 2FA',
       );
     }
 
@@ -305,6 +368,7 @@ abstract final class RecoveryTemplates {
         tip: 'Bring photo ID to your carrier store so SMS OTPs resume safely.',
         minutes: 15,
         isCritical: true,
+        matchReason: 'For Lost SIM',
       );
     }
 
@@ -316,6 +380,7 @@ abstract final class RecoveryTemplates {
         tip: 'Note the exact lockout message and wait time shown on screen in Case Notes.',
         minutes: 3,
         isCritical: true,
+        matchReason: 'For Locked account',
       );
       addStep(
         title: 'Retry from a recognized device and Wi-Fi',
@@ -323,6 +388,19 @@ abstract final class RecoveryTemplates {
             'Turn off VPNs or proxy apps and sign in using the device/network where you normally use ${platform.name}.',
         tip: 'New IP locations often trigger repeated automated lockouts.',
         minutes: 4,
+        matchReason: 'For Locked account',
+      );
+    }
+
+    if (reason == LockReason.disabledAppeal) {
+      addStep(
+        title: 'Capture the exact suspension notice',
+        description:
+            'Save a screenshot of the disabled reason shown by ${platform.name} (keep passwords and OTPs hidden).',
+        tip: 'Quote the policy notice calmly in your appeal so reviewers can locate your case faster.',
+        minutes: 4,
+        isCritical: true,
+        matchReason: 'For Disabled account',
       );
     }
 
@@ -333,6 +411,7 @@ abstract final class RecoveryTemplates {
             'Check saved logins in Chrome, Safari, Android Credential Manager, or your password vault before triggering lockouts.',
         tip: 'Avoid guessing more than 3 times to prevent temporary cooldown locks.',
         minutes: 4,
+        matchReason: 'For Forgotten password',
       );
     }
 
@@ -343,6 +422,42 @@ abstract final class RecoveryTemplates {
             'Search secondary email accounts for welcome messages, receipts, or verification notices from ${platform.name}.',
         tip: 'Check for typos, dots in Gmail addresses, or alternate work/school domains.',
         minutes: 6,
+        matchReason: 'For Login ID mismatch',
+      );
+    }
+
+    if (availableMethods.contains('Backup Codes')) {
+      addStep(
+        title: 'Use a single unused backup code',
+        description:
+            'Choose "Try another way" during sign-in and enter one emergency backup code to bypass the blocked check.',
+        tip: 'Mark used codes so you know which ones remain valid.',
+        minutes: 3,
+        isCritical: true,
+        matchReason: 'Uses Backup Codes',
+      );
+    }
+
+    if (availableMethods.contains('Trusted Device')) {
+      addStep(
+        title: 'Approve sign-in from your trusted device',
+        description:
+            'Unlock your previously signed-in phone, tablet, or laptop and watch for an official verification prompt.',
+        tip: 'Keep Wi-Fi enabled on the trusted device so push prompts arrive immediately.',
+        minutes: 3,
+        matchReason: 'Uses Trusted Device',
+      );
+    }
+
+    if (availableMethods.contains('Authenticator App') &&
+        reason != LockReason.lostTwoFactor) {
+      addStep(
+        title: 'Enter a fresh 6-digit authenticator code',
+        description:
+            'Open your authenticator app and wait for a new timer cycle before typing the code on ${platform.name}.',
+        tip: 'Ensure your phone date and time are set to Automatic to prevent code mismatches.',
+        minutes: 2,
+        matchReason: 'Uses Authenticator App',
       );
     }
 
@@ -353,6 +468,7 @@ abstract final class RecoveryTemplates {
             'Trigger the one-time link to your linked recovery email and inspect Inbox, Spam, and Promotions folders.',
         tip: 'Wait 5 minutes before requesting another email so the previous token is not invalidated.',
         minutes: 5,
+        matchReason: 'Uses Recovery Email',
       );
     }
 
@@ -363,6 +479,7 @@ abstract final class RecoveryTemplates {
             'Select your masked recovery phone number and complete the verification prompt on a strong cellular signal.',
         tip: 'Never share a verification code with any caller or chat message.',
         minutes: 4,
+        matchReason: 'Uses Recovery Phone',
       );
     }
 
@@ -374,6 +491,9 @@ abstract final class RecoveryTemplates {
         tip: 'Use natural lighting against a dark flat surface with all 4 corners visible.',
         minutes: 10,
         isCritical: true,
+        matchReason: availableMethods.contains('Government ID')
+            ? 'Uses Government ID'
+            : 'For Disabled account',
       );
     }
 
@@ -384,6 +504,7 @@ abstract final class RecoveryTemplates {
             'Locate one legitimate subscription invoice or order confirmation matching the locked account.',
         tip: 'Never send full card numbers—only date, merchant, amount, and last 4 digits if asked.',
         minutes: 6,
+        matchReason: 'Uses Billing Proof',
       );
     }
 
@@ -397,6 +518,7 @@ abstract final class RecoveryTemplates {
       tip: 'Expected review time: ${platform.typicalWaitTime}. Duplicate tickets can reset your queue position.',
       minutes: 8,
       isCritical: true,
+      matchReason: 'Tailored appeal',
     );
 
     // Post-recovery hardening
@@ -406,6 +528,7 @@ abstract final class RecoveryTemplates {
           'Set a unique strong password, sign out unknown sessions, revoke suspicious third-party apps, and store fresh backup codes.',
       tip: 'Update your recovery email and phone number while logged in.',
       minutes: 10,
+      matchReason: 'Post-recovery safety',
     );
 
     return steps;
