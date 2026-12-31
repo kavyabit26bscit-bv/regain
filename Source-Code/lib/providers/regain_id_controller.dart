@@ -270,6 +270,31 @@ class RegainIdController extends ChangeNotifier {
     await _storage.saveCases(_cases);
   }
 
+  Future<void> markAllSteps(String caseId, {required bool completed}) async {
+    final index = _cases.indexWhere((item) => item.id == caseId);
+    if (index == -1) {
+      return;
+    }
+    final current = _cases[index];
+    final updatedSteps = current.steps
+        .map((step) => step.copyWith(isCompleted: completed))
+        .toList();
+    final updatedStatus = completed
+        ? CaseStatus.recovered
+        : (current.status == CaseStatus.recovered
+            ? CaseStatus.inProgress
+            : current.status);
+
+    _cases[index] = current.copyWith(
+      steps: updatedSteps,
+      status: updatedStatus,
+      updatedAt: DateTime.now(),
+    );
+    _sortCases();
+    notifyListeners();
+    await _storage.saveCases(_cases);
+  }
+
   Future<void> updateStatus(String caseId, CaseStatus status) async {
     final index = _cases.indexWhere((item) => item.id == caseId);
     if (index == -1) {

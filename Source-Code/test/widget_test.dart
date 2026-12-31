@@ -100,6 +100,17 @@ void main() {
       await controller.toggleStep(created.id, created.steps.first.id);
       expect(controller.findCaseById(created.id)?.completedStepsCount, 1);
 
+      await controller.markAllSteps(created.id, completed: true);
+      expect(
+        controller.findCaseById(created.id)?.completedStepsCount,
+        created.steps.length,
+      );
+      expect(controller.findCaseById(created.id)?.status, CaseStatus.recovered);
+
+      await controller.markAllSteps(created.id, completed: false);
+      expect(controller.findCaseById(created.id)?.completedStepsCount, 0);
+      expect(controller.findCaseById(created.id)?.status, CaseStatus.inProgress);
+
       await controller.addNote(created.id, 'Submitted ticket #12345');
       expect(
         controller.findCaseById(created.id)?.notes.first.text,

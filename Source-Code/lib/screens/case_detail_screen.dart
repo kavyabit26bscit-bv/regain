@@ -6,8 +6,8 @@ import '../models/recovery_case.dart';
 import '../providers/regain_id_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_formatter.dart';
+import '../widgets/checklist_step_card.dart';
 import '../widgets/platform_avatar.dart';
-import '../widgets/status_badge.dart';
 
 class CaseDetailScreen extends StatefulWidget {
   const CaseDetailScreen({
@@ -25,6 +25,7 @@ class CaseDetailScreen extends StatefulWidget {
 
 class _CaseDetailScreenState extends State<CaseDetailScreen> {
   final TextEditingController _noteController = TextEditingController();
+  String _stepFilter = 'all'; // 'all', 'remaining', 'done'
 
   @override
   void dispose() {
@@ -226,10 +227,121 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
   Widget _buildStepsTab(BuildContext context, RecoveryCase item) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final doneCount = item.completedStepsCount;
+    final totalCount = item.totalStepsCount;
+    final percent = (item.progress * 100).round();
+    final allDone = totalCount > 0 && doneCount == totalCount;
+
+    final statusMessage = allDone
+        ? 'All steps completed — great work!'
+        : doneCount == 0
+            ? 'Tap any step below to mark it complete'
+            : percent >= 65
+                ? 'Almost there! Finish the final steps'
+                : 'Keep going — you are making steady progress';
+
+    final indexedSteps = item.steps.asMap().entries.where((entry) {
+      if (_stepFilter == 'remaining') {
+        return !entry.value.isCompleted;
+      }
+      if (_stepFilter == 'done') {
+        return entry.value.isCompleted;
+      }
+      return true;
+    }).toList();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
       children: [
+        // Attractive Circular Checklist Progress Card
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppTheme.obsidian,
+                Color(0xFF0F2557),
+                AppTheme.royalBlue,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: AppTheme.electricBlue.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: item.progress,
+                      strokeWidth: 6,
+                      backgroundColor: AppTheme.pureWhite.withValues(alpha: 0.16),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppTheme.pureWhite,
+                      ),
+                    ),
+                    Center(
+                      child: Text(
+                        '$percent%',
+                        style: const TextStyle(
+                          color: AppTheme.pureWhite,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$doneCount of $totalCount steps done',
+                      style: const TextStyle(
+                        color: AppTheme.pureWhite,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      statusMessage,
+                      style: const TextStyle(
+                        color: Color(0xFFDBEAFE),
+                        fontSize: 12.5,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.remainingMinutes > 0
+                          ? 'Est. ~${item.remainingMinutes} min remaining · Review: ${item.typicalWaitTime}'
+                          : 'Typical review window: ${item.typicalWaitTime}',
+                      style: const TextStyle(
+                        color: Color(0xFF93C5FD),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Official Domain Verification Card
         Card(
           color: colors.primaryContainer.withValues(alpha: 0.72),
           shape: RoundedRectangleBorder(
@@ -237,7 +349,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
             side: BorderSide(color: colors.primary.withValues(alpha: 0.25)),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
                 Icon(Icons.verified_user_outlined, color: colors.primary),
@@ -253,9 +365,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                         ),
                       ),
                       Text(
-                        item.remainingMinutes > 0
-                            ? 'Est. ~${item.remainingMinutes} min left · Review: ${item.typicalWaitTime}'
-                            : 'All steps completed · Review: ${item.typicalWaitTime}',
+                        'Always verify this URL before entering credentials.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -274,93 +384,111 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        ...item.steps.map((step) {
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 12, 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Checkbox(
-                    value: step.isCompleted,
-                    onChanged: (_) =>
-                        widget.controller.toggleStep(item.id, step.id),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  step.title,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    decoration: step.isCompleted
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                  ),
-                                ),
-                              ),
-                              if (step.isCritical)
-                                const StatusBadge(
-                                  label: 'Key step',
-                                  color: AppTheme.warning,
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            step.description,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                              height: 1.35,
-                            ),
-                          ),
-                          if (step.tip.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: colors.surfaceContainerHighest
-                                    .withValues(alpha: 0.55),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    Icons.lightbulb_outline_rounded,
-                                    size: 16,
-                                    color: colors.primary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      '${step.tip} (~${step.estimatedMinutes} min)',
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
+        const SizedBox(height: 14),
+        // Filter Chips + Bulk Actions Row
+        Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(
+                        label: Text('All ($totalCount)'),
+                        selected: _stepFilter == 'all',
+                        onSelected: (_) => setState(() => _stepFilter = 'all'),
                       ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(
+                        label: Text('Left (${totalCount - doneCount})'),
+                        selected: _stepFilter == 'remaining',
+                        onSelected: (_) =>
+                            setState(() => _stepFilter = 'remaining'),
+                      ),
+                    ),
+                    ChoiceChip(
+                      label: Text('Done ($doneCount)'),
+                      selected: _stepFilter == 'done',
+                      onSelected: (_) => setState(() => _stepFilter = 'done'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Checklist actions',
+              onSelected: (value) {
+                if (value == 'complete_all') {
+                  widget.controller.markAllSteps(item.id, completed: true);
+                } else if (value == 'reset_all') {
+                  widget.controller.markAllSteps(item.id, completed: false);
+                }
+              },
+              itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'complete_all',
+                  child: Text('Mark all completed'),
+                ),
+                PopupMenuItem<String>(
+                  value: 'reset_all',
+                  child: Text('Reset checklist'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (allDone) ...[
+          Card(
+            color: colors.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Icon(Icons.celebration_rounded, color: colors.primary),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Checklist complete! Save your support ticket ID in Notes if waiting for a reply.',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.8),
                     ),
                   ),
                 ],
               ),
             ),
-          );
-        }),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (indexedSteps.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: Text(
+                _stepFilter == 'done'
+                    ? 'No steps completed yet. Tap a step under "All" to check it off.'
+                    : 'Every step is completed!',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          )
+        else
+          ...indexedSteps.map(
+            (entry) => ChecklistStepCard(
+              step: entry.value,
+              stepNumber: entry.key + 1,
+              onToggle: () => widget.controller.toggleStep(
+                item.id,
+                entry.value.id,
+              ),
+            ),
+          ),
       ],
     );
   }
