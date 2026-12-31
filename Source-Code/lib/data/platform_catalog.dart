@@ -12,6 +12,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFFDB4437,
       officialDomain: 'accounts.google.com',
       recoveryUrl: 'https://accounts.google.com/signin/recovery',
+      secondaryLabel: 'Recovery troubleshooter',
+      secondaryUrl: 'https://support.google.com/accounts/troubleshooter/2402620',
       typicalWaitTime: '1-5 business days',
       supportNote:
           'Google favors recovery attempts made from a previously signed-in device and familiar home or work Wi-Fi network.',
@@ -29,6 +31,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF334155,
       officialDomain: 'iforgot.apple.com',
       recoveryUrl: 'https://iforgot.apple.com',
+      secondaryLabel: 'Account recovery guide',
+      secondaryUrl: 'https://support.apple.com/en-us/118574',
       typicalWaitTime: '24 hours - 14 days',
       supportNote:
           'Once account recovery starts, avoid using other Apple devices signed into the same account or the wait timer may cancel.',
@@ -46,6 +50,9 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF0078D4,
       officialDomain: 'account.live.com',
       recoveryUrl: 'https://account.live.com/acsr',
+      secondaryLabel: 'Recovery form guide',
+      secondaryUrl:
+          'https://support.microsoft.com/en-us/account-billing/help-with-the-microsoft-account-recovery-form-b19c02d1-a782-dee6-93c3-dc8113b20c42',
       typicalWaitTime: '24 hours',
       supportNote:
           'The automated recovery form lets you submit up to 2 attempts per day; include exact past email subjects and folder names.',
@@ -63,6 +70,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFFC13584,
       officialDomain: 'instagram.com',
       recoveryUrl: 'https://www.instagram.com/hacked/',
+      secondaryLabel: 'Disabled account help',
+      secondaryUrl: 'https://help.instagram.com/374546259294234',
       typicalWaitTime: '1-7 days',
       supportNote:
           'For hacked accounts, use the in-app "Need more help?" flow to request video-selfie verification if you have photos of yourself on the profile.',
@@ -80,6 +89,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF1877F2,
       officialDomain: 'facebook.com',
       recoveryUrl: 'https://www.facebook.com/hacked',
+      secondaryLabel: 'Find your account',
+      secondaryUrl: 'https://www.facebook.com/login/identify',
       typicalWaitTime: '2-10 days',
       supportNote:
           'Use facebook.com/login/identify from a recognized phone or computer; ID photos are checked automatically against your profile name.',
@@ -97,6 +108,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF1DA851,
       officialDomain: 'whatsapp.com',
       recoveryUrl: 'https://www.whatsapp.com/contact',
+      secondaryLabel: 'Stolen or lost account',
+      secondaryUrl: 'https://faq.whatsapp.com/1131652977717250',
       typicalWaitTime: '1-3 days',
       supportNote:
           'WhatsApp accounts are tied to your phone number. If you lost your SIM, contact your mobile carrier immediately to replace the SIM before registering.',
@@ -114,6 +127,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFFCA8A04,
       officialDomain: 'accounts.snapchat.com',
       recoveryUrl: 'https://accounts.snapchat.com/accounts/password_reset_request',
+      secondaryLabel: 'Locked account help',
+      secondaryUrl: 'https://help.snapchat.com/hc/en-us/articles/7012302945940',
       typicalWaitTime: '24-48 hours',
       supportNote:
           'Temporary Snapchat locks usually lift after removing unauthorized third-party apps and waiting 24 hours before attempting to unlock via accounts.snapchat.com.',
@@ -131,6 +146,9 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF24292F,
       officialDomain: 'github.com',
       recoveryUrl: 'https://support.github.com/contact/cannot_sign_in',
+      secondaryLabel: '2FA recovery docs',
+      secondaryUrl:
+          'https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials',
       typicalWaitTime: '1-5 business days',
       supportNote:
           'GitHub Support can verify ownership using a previously linked SSH key, personal access token, or verified commit device.',
@@ -148,6 +166,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF0A66C2,
       officialDomain: 'linkedin.com',
       recoveryUrl: 'https://www.linkedin.com/help/linkedin/ask/TS-RHA',
+      secondaryLabel: 'Restricted account help',
+      secondaryUrl: 'https://www.linkedin.com/help/linkedin/answer/a1340522',
       typicalWaitTime: '2-5 business days',
       supportNote:
           'LinkedIn typically requests government ID verification via its secure portal when recovering restricted or hacked profiles.',
@@ -165,6 +185,9 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF1F2937,
       officialDomain: 'help.x.com',
       recoveryUrl: 'https://help.x.com/en/forms/account-access/regain-access',
+      secondaryLabel: 'Password reset help',
+      secondaryUrl:
+          'https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset',
       typicalWaitTime: '2-7 business days',
       supportNote:
           'Reply directly to the automated email ticket from the address registered on the account so ownership is confirmed.',
@@ -182,6 +205,9 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFFD97706,
       officialDomain: 'amazon.com',
       recoveryUrl: 'https://www.amazon.com/gp/help/customer/display.html',
+      secondaryLabel: 'Reset password help',
+      secondaryUrl:
+          'https://www.amazon.com/gp/help/customer/display.html?nodeId=G34EUPKGBYVXNZWU',
       typicalWaitTime: '24-48 hours',
       supportNote:
           'Have recent order dates, shipping ZIP/postal code, and the last 4 digits of a saved payment card ready when contacting support.',
@@ -199,6 +225,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF003087,
       officialDomain: 'paypal.com',
       recoveryUrl: 'https://www.paypal.com/authflow/password-recovery/',
+      secondaryLabel: 'Account access help',
+      secondaryUrl: 'https://www.paypal.com/us/cshelp/account-access',
       typicalWaitTime: '1-5 business days',
       supportNote:
           'For locked finance accounts, verify linked bank/card transactions and notify your card issuer if suspicious activity occurred.',
@@ -216,6 +244,8 @@ abstract final class PlatformCatalog {
       accentColorValue: 0xFF5865F2,
       officialDomain: 'support.discord.com',
       recoveryUrl: 'https://support.discord.com/hc/en-us/requests/new',
+      secondaryLabel: 'Password & 2FA help',
+      secondaryUrl: 'https://support.discord.com/hc/en-us/articles/218410947',
       typicalWaitTime: '2-7 business days',
       supportNote:
           'Discord cannot disable 2FA manually without backup codes; for hacked accounts, select "Hacked Account" in the official support form.',

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/lock_reason.dart';
+import '../models/platform_template.dart';
 import '../providers/regain_id_controller.dart';
 import '../screens/case_detail_screen.dart';
+import '../screens/official_links_screen.dart';
 import '../screens/problem_instructions_screen.dart';
 
 abstract final class AppRoutes {
@@ -30,6 +32,19 @@ abstract final class AppRoutes {
       MaterialPageRoute<void>(
         builder: (_) => ProblemInstructionsScreen(
           initialReason: reason,
+          onStartRecovery: onStartRecovery,
+        ),
+      ),
+    );
+  }
+
+  static Future<void> openOfficialLinks(
+    BuildContext context, {
+    required ValueChanged<PlatformTemplate> onStartRecovery,
+  }) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OfficialLinksScreen(
           onStartRecovery: onStartRecovery,
         ),
       ),

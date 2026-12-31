@@ -626,8 +626,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 TextButton(
-                  onPressed: widget.onStartRecovery,
-                  child: const Text('See all'),
+                  onPressed: () => AppRoutes.openOfficialLinks(
+                    context,
+                    onStartRecovery: widget.onPlatformTap,
+                  ),
+                  child: const Text('Official links'),
                 ),
               ],
             ),

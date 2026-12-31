@@ -103,7 +103,11 @@ class _RegainIdAppState extends State<RegainIdApp> {
             controller: _controller,
             onStartRecovery: () => _openRecoveryWizard(),
           ),
-          GuideScreen(controller: _controller),
+          GuideScreen(
+            controller: _controller,
+            onStartPlatformRecovery: (platform) =>
+                _openRecoveryWizard(platformId: platform.id),
+          ),
         ];
 
         final shouldShowOnboarding =

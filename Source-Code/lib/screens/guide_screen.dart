@@ -2,14 +2,22 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../data/platform_catalog.dart';
 import '../data/recovery_templates.dart';
+import '../models/platform_template.dart';
 import '../providers/regain_id_controller.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
 
 class GuideScreen extends StatefulWidget {
-  const GuideScreen({super.key, required this.controller});
+  const GuideScreen({
+    super.key,
+    required this.controller,
+    this.onStartPlatformRecovery,
+  });
 
   final RegainIdController controller;
+  final ValueChanged<PlatformTemplate>? onStartPlatformRecovery;
 
   @override
   State<GuideScreen> createState() => _GuideScreenState();
@@ -100,6 +108,42 @@ class _GuideScreenState extends State<GuideScreen> {
             decoration: const InputDecoration(
               hintText: 'Search checklists, scam warnings, templates...',
               prefixIcon: Icon(Icons.search_rounded),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            color: colors.primaryContainer.withValues(alpha: 0.72),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(color: colors.primary.withValues(alpha: 0.25)),
+            ),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.primary,
+                child: const Icon(
+                  Icons.link_rounded,
+                  color: AppTheme.pureWhite,
+                ),
+              ),
+              title: Text(
+                'Official Recovery Links',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              subtitle: Text(
+                '${PlatformCatalog.platforms.where((p) => p.hasVerifiedHttps).length} verified HTTPS portals for supported accounts',
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: colors.primary,
+              ),
+              onTap: () => AppRoutes.openOfficialLinks(
+                context,
+                onStartRecovery: (platform) =>
+                    widget.onStartPlatformRecovery?.call(platform),
+              ),
             ),
           ),
           const SizedBox(height: 18),

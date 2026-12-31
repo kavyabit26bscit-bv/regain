@@ -16,6 +16,21 @@ void main() {
   });
 
   group('RecoveryTemplates', () {
+    test('every supported platform provides a verified HTTPS recovery URL', () {
+      final supported =
+          PlatformCatalog.platforms.where((p) => p.id != 'custom').toList();
+      expect(supported.length, greaterThanOrEqualTo(13));
+      for (final platform in supported) {
+        expect(platform.hasVerifiedHttps, isTrue, reason: platform.name);
+        expect(platform.officialDomain, isNotEmpty, reason: platform.name);
+        expect(
+          platform.secondaryUrl.startsWith('https://'),
+          isTrue,
+          reason: '${platform.name} secondary URL',
+        );
+      }
+    });
+
     test('builds tailored steps for compromised account', () {
       final platform = PlatformCatalog.byId('google');
       final steps = RecoveryTemplates.buildSteps(

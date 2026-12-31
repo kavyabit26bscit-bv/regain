@@ -36,6 +36,8 @@ class PlatformTemplate {
     required this.typicalWaitTime,
     required this.supportNote,
     required this.verificationTips,
+    this.secondaryUrl = '',
+    this.secondaryLabel = '',
   });
 
   final String id;
@@ -45,9 +47,13 @@ class PlatformTemplate {
   final int accentColorValue;
   final String officialDomain;
   final String recoveryUrl;
+  final String secondaryUrl;
+  final String secondaryLabel;
   final String typicalWaitTime;
   final String supportNote;
   final List<String> verificationTips;
+
+  bool get hasVerifiedHttps => recoveryUrl.startsWith('https://');
 
   Color get accentColor => Color(accentColorValue);
 }

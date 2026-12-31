@@ -364,12 +364,22 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      Text(
-                        'Always verify this URL before entering credentials.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
+                      if (item.officialUrl.isNotEmpty)
+                        SelectableText(
+                          item.officialUrl,
+                          maxLines: 1,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        )
+                      else
+                        Text(
+                          'Always verify this URL before entering credentials.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
