@@ -5,6 +5,7 @@ import 'providers/regain_id_controller.dart';
 import 'screens/cases_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/recovery_wizard_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
@@ -14,10 +15,12 @@ class RegainIdApp extends StatefulWidget {
     super.key,
     this.controller,
     this.showSplash = true,
+    this.showOnboarding,
   });
 
   final RegainIdController? controller;
   final bool showSplash;
+  final bool? showOnboarding;
 
   @override
   State<RegainIdApp> createState() => _RegainIdAppState();
@@ -83,6 +86,60 @@ class _RegainIdAppState extends State<RegainIdApp> {
           GuideScreen(controller: _controller),
         ];
 
+        final shouldShowOnboarding =
+            widget.showOnboarding ?? !_controller.hasCompletedOnboarding;
+
+        final Widget activeHome;
+        if (_showingSplash) {
+          activeHome = SplashScreen(
+            key: const ValueKey<String>('splash'),
+            onFinished: () {
+              if (mounted) {
+                setState(() => _showingSplash = false);
+              }
+            },
+          );
+        } else if (shouldShowOnboarding) {
+          activeHome = OnboardingScreen(
+            key: const ValueKey<String>('onboarding'),
+            onCompleted: () {
+              _controller.completeOnboarding();
+            },
+          );
+        } else {
+          activeHome = Scaffold(
+            key: const ValueKey<String>('shell'),
+            body: IndexedStack(index: _selectedIndex, children: pages),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => _selectedIndex = index),
+              destinations: const <NavigationDestination>[
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.add_moderator_outlined),
+                  selectedIcon: Icon(Icons.add_moderator_rounded),
+                  label: 'Recover',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.folder_outlined),
+                  selectedIcon: Icon(Icons.folder_rounded),
+                  label: 'Cases',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book_rounded),
+                  label: 'Guide',
+                ),
+              ],
+            ),
+          );
+        }
+
         return MaterialApp(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
@@ -91,46 +148,7 @@ class _RegainIdAppState extends State<RegainIdApp> {
           themeMode: _controller.themeMode,
           home: AnimatedSwitcher(
             duration: const Duration(milliseconds: 420),
-            child: _showingSplash
-                ? SplashScreen(
-                    key: const ValueKey<String>('splash'),
-                    onFinished: () {
-                      if (mounted) {
-                        setState(() => _showingSplash = false);
-                      }
-                    },
-                  )
-                : Scaffold(
-                    key: const ValueKey<String>('shell'),
-                    body: IndexedStack(index: _selectedIndex, children: pages),
-                    bottomNavigationBar: NavigationBar(
-                      selectedIndex: _selectedIndex,
-                      onDestinationSelected: (index) =>
-                          setState(() => _selectedIndex = index),
-                      destinations: const <NavigationDestination>[
-                        NavigationDestination(
-                          icon: Icon(Icons.home_outlined),
-                          selectedIcon: Icon(Icons.home_rounded),
-                          label: 'Home',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.add_moderator_outlined),
-                          selectedIcon: Icon(Icons.add_moderator_rounded),
-                          label: 'Recover',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.folder_outlined),
-                          selectedIcon: Icon(Icons.folder_rounded),
-                          label: 'Cases',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.menu_book_outlined),
-                          selectedIcon: Icon(Icons.menu_book_rounded),
-                          label: 'Guide',
-                        ),
-                      ],
-                    ),
-                  ),
+            child: activeHome,
           ),
         );
       },

@@ -273,6 +273,15 @@ class _GuideScreenState extends State<GuideScreen> {
                         widget.controller.setThemeMode(values.first),
                   ),
                   const Divider(height: 28),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: widget.controller.resetOnboarding,
+                      icon: const Icon(Icons.slideshow_rounded, size: 18),
+                      label: const Text('Replay intro tour'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(

@@ -7,6 +7,7 @@ abstract final class AppConstants {
   static const String storageCasesKey = 'regainid.cases.v1';
   static const String storageThemeModeKey = 'regainid.theme_mode.v1';
   static const String storageSeededKey = 'regainid.seeded.v1';
+  static const String storageOnboardingKey = 'regainid.onboarding_done.v1';
 
   static const String privacyNotice =
       'RegainID works offline and stores only recovery checklists, masked hints, '

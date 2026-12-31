@@ -97,7 +97,7 @@ void main() {
     });
   });
 
-  testWidgets('RegainID splash screen transitions to app shell',
+  testWidgets('RegainID splash screen transitions to onboarding on first launch',
       (tester) async {
     final controller = RegainIdController(storageService: StorageService());
     await controller.initialize();
@@ -107,6 +107,42 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pumpAndSettle();
+    expect(find.text('Recover Any Locked Account'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(controller.hasCompletedOnboarding, isTrue);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding navigates through all feature slides',
+      (tester) async {
+    final controller = RegainIdController(storageService: StorageService());
+    await controller.initialize();
+
+    await tester.pumpWidget(
+      RegainIdApp(controller: controller, showSplash: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recover Any Locked Account'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Track Every Step & Proof'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ready-to-Send Appeal Drafts'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('100% Offline & Scam-Safe'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    expect(controller.hasCompletedOnboarding, isTrue);
     expect(find.text('Home'), findsOneWidget);
   });
 
@@ -116,7 +152,11 @@ void main() {
     await controller.initialize();
 
     await tester.pumpWidget(
-      RegainIdApp(controller: controller, showSplash: false),
+      RegainIdApp(
+        controller: controller,
+        showSplash: false,
+        showOnboarding: false,
+      ),
     );
     await tester.pumpAndSettle();
 

@@ -17,11 +17,14 @@ class RegainIdController extends ChangeNotifier {
 
   final List<RecoveryCase> _cases = <RecoveryCase>[];
   ThemeMode _themeMode = ThemeMode.system;
+  bool _hasCompletedOnboarding = false;
   bool _isLoaded = false;
 
   List<RecoveryCase> get cases => List<RecoveryCase>.unmodifiable(_cases);
 
   ThemeMode get themeMode => _themeMode;
+
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
   bool get isLoaded => _isLoaded;
 
@@ -58,6 +61,7 @@ class RegainIdController extends ChangeNotifier {
 
   Future<void> initialize() async {
     _themeMode = await _storage.loadThemeMode();
+    _hasCompletedOnboarding = await _storage.hasCompletedOnboarding();
     final storedCases = await _storage.loadCases();
     final alreadySeeded = await _storage.isSeeded();
 
@@ -74,6 +78,21 @@ class RegainIdController extends ChangeNotifier {
     _sortCases();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    if (_hasCompletedOnboarding) {
+      return;
+    }
+    _hasCompletedOnboarding = true;
+    notifyListeners();
+    await _storage.setOnboardingCompleted(true);
+  }
+
+  Future<void> resetOnboarding() async {
+    _hasCompletedOnboarding = false;
+    notifyListeners();
+    await _storage.setOnboardingCompleted(false);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

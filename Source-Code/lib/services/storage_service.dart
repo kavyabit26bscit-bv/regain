@@ -51,6 +51,16 @@ class StorageService {
     await prefs.setBool(AppConstants.storageSeededKey, true);
   }
 
+  Future<bool> hasCompletedOnboarding() async {
+    final prefs = await _prefs();
+    return prefs.getBool(AppConstants.storageOnboardingKey) ?? false;
+  }
+
+  Future<void> setOnboardingCompleted(bool completed) async {
+    final prefs = await _prefs();
+    await prefs.setBool(AppConstants.storageOnboardingKey, completed);
+  }
+
   Future<ThemeMode> loadThemeMode() async {
     final prefs = await _prefs();
     final raw = prefs.getString(AppConstants.storageThemeModeKey);
