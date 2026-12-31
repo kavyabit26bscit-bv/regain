@@ -39,15 +39,27 @@ class DashboardScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: colors.primaryContainer,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppTheme.obsidian, AppTheme.royalBlue],
+                  ),
                   borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.royalBlue.withValues(alpha: 0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.verified_user_rounded,
-                  color: colors.primary,
+                  color: AppTheme.pureWhite,
+                  size: 23,
                 ),
               ),
               const SizedBox(width: 12),
@@ -75,50 +87,86 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Container(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  colors.primary,
-                  Color.lerp(colors.primary, colors.secondary, 0.55)!,
+                  AppTheme.obsidian,
+                  Color(0xFF0F2557),
+                  AppTheme.royalBlue,
                 ],
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: AppTheme.electricBlue.withValues(alpha: 0.35),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.obsidian.withValues(alpha: 0.24),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'LOCKED OUT?',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.pureWhite.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: AppTheme.pureWhite.withValues(alpha: 0.22),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.shield_rounded,
+                        size: 13,
+                        color: Color(0xFF93C5FD),
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'LOCKED OUT? START HERE',
+                        style: TextStyle(
+                          color: AppTheme.pureWhite,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 14),
                 const Text(
                   'Build a safe, step-by-step recovery plan in minutes',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    height: 1.25,
-                    fontWeight: FontWeight.w800,
+                    color: AppTheme.pureWhite,
+                    fontSize: 22,
+                    height: 1.22,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.4,
                   ),
                 ),
                 const SizedBox(height: 10),
                 const Text(
                   'Pick your platform, log what proofs you have, and get a tailored checklist plus appeal draft—100% offline.',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: Color(0xFFDBEAFE),
                     fontSize: 13.5,
-                    height: 1.4,
+                    height: 1.42,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
@@ -126,27 +174,29 @@ class DashboardScreen extends StatelessWidget {
                     FilledButton.icon(
                       onPressed: onStartRecovery,
                       style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: colors.primary,
+                        backgroundColor: AppTheme.pureWhite,
+                        foregroundColor: AppTheme.obsidian,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
-                          vertical: 12,
+                          vertical: 13,
                         ),
                       ),
                       icon: const Icon(Icons.add_moderator_rounded, size: 19),
                       label: const Text(
                         'Start recovery',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
                     OutlinedButton.icon(
                       onPressed: onOpenCases,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white54),
+                        foregroundColor: AppTheme.pureWhite,
+                        side: BorderSide(
+                          color: AppTheme.pureWhite.withValues(alpha: 0.4),
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 12,
+                          vertical: 13,
                         ),
                       ),
                       icon: const Icon(Icons.folder_open_rounded, size: 18),
@@ -270,10 +320,13 @@ class DashboardScreen extends StatelessWidget {
             ),
           const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest.withValues(alpha: 0.55),
+              color: colors.primaryContainer.withValues(alpha: 0.65),
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: colors.primary.withValues(alpha: 0.18),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,16 +372,25 @@ class _MetricTile extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 19, color: fg),
-            const SizedBox(height: 8),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: isDark ? 0.22 : 0.10),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: fg),
+            ),
+            const SizedBox(height: 10),
             Text(
               value,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
               ),
             ),
             const SizedBox(height: 2),
@@ -336,6 +398,7 @@ class _MetricTile extends StatelessWidget {
               label,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

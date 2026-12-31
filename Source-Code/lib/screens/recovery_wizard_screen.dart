@@ -324,13 +324,16 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Card(
+              color: isSelected
+                  ? colors.primaryContainer.withValues(alpha: 0.65)
+                  : null,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
                 side: BorderSide(
                   color: isSelected
                       ? colors.primary
-                      : colors.outlineVariant.withValues(alpha: 0.55),
-                  width: isSelected ? 2 : 1,
+                      : colors.outlineVariant.withValues(alpha: 0.75),
+                  width: isSelected ? 2 : 1.1,
                 ),
               ),
               child: ListTile(
@@ -387,13 +390,16 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Card(
+              color: isSelected
+                  ? colors.primaryContainer.withValues(alpha: 0.65)
+                  : null,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
                 side: BorderSide(
                   color: isSelected
                       ? colors.primary
-                      : colors.outlineVariant.withValues(alpha: 0.55),
-                  width: isSelected ? 2 : 1,
+                      : colors.outlineVariant.withValues(alpha: 0.75),
+                  width: isSelected ? 2 : 1.1,
                 ),
               ),
               child: ListTile(
@@ -403,11 +409,11 @@ class _RecoveryWizardScreenState extends State<RecoveryWizardScreen> {
                 ),
                 leading: CircleAvatar(
                   backgroundColor: isSelected
-                      ? colors.primaryContainer
+                      ? colors.primary
                       : colors.surfaceContainerHighest,
                   child: Icon(
                     reason.icon,
-                    color: isSelected ? colors.primary : colors.onSurfaceVariant,
+                    color: isSelected ? colors.onPrimary : colors.onSurface,
                   ),
                 ),
                 title: Text(

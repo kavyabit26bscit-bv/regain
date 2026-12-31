@@ -124,12 +124,20 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                 Container(
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: theme.cardTheme.color ?? colors.surface,
-                    borderRadius: BorderRadius.circular(20),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        theme.cardTheme.color ?? colors.surface,
+                        colors.primaryContainer.withValues(alpha: 0.4),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(22),
                     border: Border.all(
-                      color: colors.outlineVariant.withValues(alpha: 0.55),
+                      color: colors.primary.withValues(alpha: 0.22),
+                      width: 1.2,
                     ),
                   ),
                   child: Column(
@@ -223,7 +231,11 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
       children: [
         Card(
-          color: colors.primaryContainer.withValues(alpha: 0.45),
+          color: colors.primaryContainer.withValues(alpha: 0.72),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: colors.primary.withValues(alpha: 0.25)),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(

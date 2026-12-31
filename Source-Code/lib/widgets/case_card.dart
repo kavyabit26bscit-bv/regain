@@ -99,8 +99,8 @@ class CaseCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                       child: LinearProgressIndicator(
                         value: recoveryCase.progress,
-                        minHeight: 7,
-                        backgroundColor: colors.surfaceContainerHighest,
+                        minHeight: 8,
+                        backgroundColor: colors.primaryContainer,
                       ),
                     ),
                   ),
@@ -108,7 +108,7 @@ class CaseCard extends StatelessWidget {
                   Text(
                     '$progressPercent%',
                     style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w900,
                       color: colors.primary,
                     ),
                   ),

@@ -15,12 +15,12 @@ class StatusBadge extends StatelessWidget {
     return switch (status) {
       CaseStatus.needsAction => const StatusBadge(
           label: 'Needs action',
-          color: AppTheme.danger,
+          color: AppTheme.obsidian,
           icon: Icons.priority_high_rounded,
         ),
       CaseStatus.inProgress => const StatusBadge(
           label: 'In progress',
-          color: AppTheme.info,
+          color: AppTheme.royalBlue,
           icon: Icons.sync_rounded,
         ),
       CaseStatus.waiting => const StatusBadge(
@@ -40,7 +40,7 @@ class StatusBadge extends StatelessWidget {
     return switch (urgency) {
       CaseUrgency.normal => const StatusBadge(
           label: 'Normal',
-          color: AppTheme.info,
+          color: AppTheme.royalBlue,
         ),
       CaseUrgency.high => const StatusBadge(
           label: 'High',
@@ -60,13 +60,25 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
+    final fg = color == AppTheme.obsidian
+        ? (isDark ? AppTheme.pureWhite : AppTheme.obsidian)
+        : (isDark ? Color.lerp(color, Colors.white, 0.4)! : color);
+    final bg = color == AppTheme.obsidian
+        ? (isDark
+            ? AppTheme.pureWhite.withValues(alpha: 0.14)
+            : AppTheme.obsidian.withValues(alpha: 0.08))
+        : color.withValues(alpha: isDark ? 0.22 : 0.11);
+    final border = color == AppTheme.obsidian
+        ? (isDark
+            ? AppTheme.pureWhite.withValues(alpha: 0.28)
+            : AppTheme.obsidian.withValues(alpha: 0.2))
+        : color.withValues(alpha: isDark ? 0.45 : 0.24);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.22 : 0.11),
+        color: bg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: isDark ? 0.45 : 0.24)),
+        border: Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
