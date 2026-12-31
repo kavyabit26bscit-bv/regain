@@ -107,6 +107,23 @@ abstract final class PlatformCatalog {
       ],
     ),
     PlatformTemplate(
+      id: 'snapchat',
+      name: 'Snapchat',
+      category: PlatformCategory.social,
+      icon: Icons.bolt_rounded,
+      accentColorValue: 0xFFCA8A04,
+      officialDomain: 'accounts.snapchat.com',
+      recoveryUrl: 'https://accounts.snapchat.com/accounts/password_reset_request',
+      typicalWaitTime: '24-48 hours',
+      supportNote:
+          'Temporary Snapchat locks usually lift after removing unauthorized third-party apps and waiting 24 hours before attempting to unlock via accounts.snapchat.com.',
+      verificationTips: <String>[
+        'Uninstall any unofficial tweaks or third-party saver apps before unlocking.',
+        'Use the exact username linked to the locked account—not a display name.',
+        'If permanently locked, submit a single appeal through support.snapchat.com.',
+      ],
+    ),
+    PlatformTemplate(
       id: 'github',
       name: 'GitHub',
       category: PlatformCategory.developer,

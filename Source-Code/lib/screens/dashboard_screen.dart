@@ -91,13 +91,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
             .take(3)
             .toList();
 
+    const featuredIds = <String>[
+      'google',
+      'instagram',
+      'facebook',
+      'whatsapp',
+      'snapchat',
+    ];
+    final featuredCategories = featuredIds
+        .map(PlatformCatalog.byId)
+        .toList();
+    final morePlatforms = PlatformCatalog.platforms
+        .where((p) => !featuredIds.contains(p.id) && p.id != 'custom')
+        .toList();
+
     final matchedPlatforms = isSearching
         ? PlatformCatalog.platforms.where((platform) {
             return platform.name.toLowerCase().contains(query) ||
                 platform.officialDomain.toLowerCase().contains(query) ||
                 platform.category.label.toLowerCase().contains(query);
           }).toList()
-        : PlatformCatalog.platforms.take(6).toList();
+        : morePlatforms;
 
     final readinessPercent = (widget.controller.overallProgress * 100).round();
 
@@ -380,12 +394,107 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 22),
-            // Popular Platforms Strip
+            // Featured Recovery Categories (Gmail, Instagram, Facebook, WhatsApp, Snapchat)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Popular platforms',
+                  'Recovery categories',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                TextButton(
+                  onPressed: widget.onStartRecovery,
+                  child: const Text('See all'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = 10.0;
+                final halfWidth = (constraints.maxWidth - gap) / 2;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: featuredCategories.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final platform = entry.value;
+                    final isFullWidth = index == featuredCategories.length - 1;
+                    final displayName = platform.id == 'google'
+                        ? 'Gmail'
+                        : platform.name;
+                    final subtitle = platform.id == 'google'
+                        ? 'Google Mail'
+                        : platform.category.label;
+                    return SizedBox(
+                      width: isFullWidth ? constraints.maxWidth : halfWidth,
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => widget.onPlatformTap(platform),
+                          child: Padding(
+                            padding: const EdgeInsets.all(13),
+                            child: Row(
+                              children: [
+                                PlatformAvatar(
+                                  platform: platform,
+                                  size: 40,
+                                  iconSize: 20,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        displayName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            theme.textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      Text(
+                                        isFullWidth
+                                            ? '$subtitle · ${platform.officialDomain}'
+                                            : subtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            theme.textTheme.labelSmall?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (isFullWidth)
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 15,
+                                    color: colors.primary,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 22),
+            // More Platforms Strip
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'More platforms',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

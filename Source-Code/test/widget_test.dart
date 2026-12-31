@@ -214,6 +214,12 @@ void main() {
 
     expect(find.text('RegainID'), findsOneWidget);
     expect(find.textContaining('Good '), findsOneWidget);
+    expect(find.text('Gmail'), findsOneWidget);
+    expect(find.text('Instagram'), findsWidgets);
+    expect(find.text('Facebook'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('Snapchat'), findsOneWidget);
+    expect(PlatformCatalog.byId('snapchat').officialDomain, 'accounts.snapchat.com');
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Recover'), findsOneWidget);
     expect(find.text('Cases'), findsOneWidget);
