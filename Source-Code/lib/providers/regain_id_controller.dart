@@ -6,18 +6,26 @@ import '../models/lock_reason.dart';
 import '../models/platform_template.dart';
 import '../models/recovery_case.dart';
 import '../models/recovery_note.dart';
+import '../models/user_account.dart';
+import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../utils/id_generator.dart';
 
 class RegainIdController extends ChangeNotifier {
-  RegainIdController({StorageService? storageService})
-      : _storage = storageService ?? StorageService();
+  RegainIdController({
+    StorageService? storageService,
+    AuthService? authService,
+  })  : _storage = storageService ?? StorageService(),
+        _auth = authService ?? AuthService();
 
   final StorageService _storage;
+  final AuthService _auth;
 
   final List<RecoveryCase> _cases = <RecoveryCase>[];
   ThemeMode _themeMode = ThemeMode.system;
   bool _hasCompletedOnboarding = false;
+  UserAccount? _currentUser;
+  bool _isGuestMode = false;
   bool _isLoaded = false;
 
   List<RecoveryCase> get cases => List<RecoveryCase>.unmodifiable(_cases);
@@ -25,6 +33,12 @@ class RegainIdController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
 
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
+
+  UserAccount? get currentUser => _currentUser;
+
+  bool get isGuestMode => _isGuestMode;
+
+  bool get isAuthenticated => _currentUser != null || _isGuestMode;
 
   bool get isLoaded => _isLoaded;
 
@@ -62,6 +76,8 @@ class RegainIdController extends ChangeNotifier {
   Future<void> initialize() async {
     _themeMode = await _storage.loadThemeMode();
     _hasCompletedOnboarding = await _storage.hasCompletedOnboarding();
+    _currentUser = await _auth.loadActiveAccount();
+    _isGuestMode = _currentUser == null && await _auth.isGuestMode();
     final storedCases = await _storage.loadCases();
     final alreadySeeded = await _storage.isSeeded();
 
@@ -77,6 +93,67 @@ class RegainIdController extends ChangeNotifier {
 
     _sortCases();
     _isLoaded = true;
+    notifyListeners();
+  }
+
+  Future<AuthResult> signUp({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.signUp(
+      fullName: fullName,
+      email: email,
+      password: password,
+    );
+    if (result.success) {
+      _currentUser = result.account;
+      _isGuestMode = false;
+      notifyListeners();
+    }
+    return result;
+  }
+
+  Future<AuthResult> login({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.login(email: email, password: password);
+    if (result.success) {
+      _currentUser = result.account;
+      _isGuestMode = false;
+      notifyListeners();
+    }
+    return result;
+  }
+
+  Future<AuthResult> requestPasswordReset({required String email}) {
+    return _auth.requestPasswordReset(email: email);
+  }
+
+  Future<AuthResult> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    return _auth.resetPassword(
+      email: email,
+      code: code,
+      newPassword: newPassword,
+    );
+  }
+
+  Future<void> continueAsGuest() async {
+    await _auth.setGuestMode(true);
+    _currentUser = null;
+    _isGuestMode = true;
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    await _auth.logout();
+    _currentUser = null;
+    _isGuestMode = false;
     notifyListeners();
   }
 

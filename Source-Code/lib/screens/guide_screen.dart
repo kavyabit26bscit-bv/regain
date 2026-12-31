@@ -273,6 +273,39 @@ class _GuideScreenState extends State<GuideScreen> {
                         widget.controller.setThemeMode(values.first),
                   ),
                   const Divider(height: 28),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: colors.primaryContainer,
+                      child: Icon(
+                        widget.controller.currentUser != null
+                            ? Icons.person_rounded
+                            : Icons.person_outline_rounded,
+                        color: colors.primary,
+                      ),
+                    ),
+                    title: Text(
+                      widget.controller.currentUser?.fullName ?? 'Guest mode',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    subtitle: Text(
+                      widget.controller.currentUser?.email ??
+                          'Sign in to save a local profile',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: TextButton(
+                      onPressed: widget.controller.logout,
+                      child: Text(
+                        widget.controller.currentUser != null
+                            ? 'Sign out'
+                            : 'Sign in',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(

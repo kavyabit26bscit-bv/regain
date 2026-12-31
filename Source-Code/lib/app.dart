@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'providers/regain_id_controller.dart';
+import 'screens/auth/login_screen.dart';
 import 'screens/cases_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
@@ -16,11 +17,13 @@ class RegainIdApp extends StatefulWidget {
     this.controller,
     this.showSplash = true,
     this.showOnboarding,
+    this.showAuth,
   });
 
   final RegainIdController? controller;
   final bool showSplash;
   final bool? showOnboarding;
+  final bool? showAuth;
 
   @override
   State<RegainIdApp> createState() => _RegainIdAppState();
@@ -88,6 +91,7 @@ class _RegainIdAppState extends State<RegainIdApp> {
 
         final shouldShowOnboarding =
             widget.showOnboarding ?? !_controller.hasCompletedOnboarding;
+        final shouldShowAuth = widget.showAuth ?? !_controller.isAuthenticated;
 
         final Widget activeHome;
         if (_showingSplash) {
@@ -105,6 +109,11 @@ class _RegainIdAppState extends State<RegainIdApp> {
             onCompleted: () {
               _controller.completeOnboarding();
             },
+          );
+        } else if (shouldShowAuth) {
+          activeHome = LoginScreen(
+            key: const ValueKey<String>('login'),
+            controller: _controller,
           );
         } else {
           activeHome = Scaffold(

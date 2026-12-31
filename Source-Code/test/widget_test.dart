@@ -113,6 +113,10 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(controller.hasCompletedOnboarding, isTrue);
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    await tester.tap(find.text('Continue as guest'));
+    await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
   });
 
@@ -122,7 +126,11 @@ void main() {
     await controller.initialize();
 
     await tester.pumpWidget(
-      RegainIdApp(controller: controller, showSplash: false),
+      RegainIdApp(
+        controller: controller,
+        showSplash: false,
+        showAuth: false,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -146,6 +154,48 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('Auth flow supports signup, login, and password reset',
+      (tester) async {
+    final controller = RegainIdController(storageService: StorageService());
+    await controller.initialize();
+
+    final created = await controller.signUp(
+      fullName: 'Kavya Test',
+      email: 'kavya@example.com',
+      password: 'Password123',
+    );
+    expect(created.success, isTrue);
+    expect(controller.currentUser?.email, 'kavya@example.com');
+
+    await controller.logout();
+    expect(controller.currentUser, isNull);
+
+    final badLogin = await controller.login(
+      email: 'kavya@example.com',
+      password: 'WrongPassword',
+    );
+    expect(badLogin.success, isFalse);
+
+    final resetRequest = await controller.requestPasswordReset(
+      email: 'kavya@example.com',
+    );
+    expect(resetRequest.success, isTrue);
+    expect(resetRequest.demoResetCode, isNotNull);
+
+    final resetDone = await controller.resetPassword(
+      email: 'kavya@example.com',
+      code: resetRequest.demoResetCode!,
+      newPassword: 'NewPassword456',
+    );
+    expect(resetDone.success, isTrue);
+
+    final goodLogin = await controller.login(
+      email: 'kavya@example.com',
+      password: 'NewPassword456',
+    );
+    expect(goodLogin.success, isTrue);
+  });
+
   testWidgets('RegainID app shell renders all four navigation destinations',
       (tester) async {
     final controller = RegainIdController(storageService: StorageService());
@@ -156,6 +206,7 @@ void main() {
         controller: controller,
         showSplash: false,
         showOnboarding: false,
+        showAuth: false,
       ),
     );
     await tester.pumpAndSettle();
