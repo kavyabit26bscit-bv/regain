@@ -399,24 +399,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
               const SizedBox(width: 8),
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppTheme.obsidian,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: AppTheme.electricBlue.withValues(alpha: 0.5),
-                    width: 1.3,
-                  ),
+              InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => AppRoutes.openProfile(
+                  context,
+                  controller: widget.controller,
+                  onResumeWizard: widget.onStartRecovery,
                 ),
-                child: Text(
-                  _userInitials(),
-                  style: const TextStyle(
-                    color: AppTheme.pureWhite,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
+                child: Tooltip(
+                  message: 'Open profile',
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppTheme.obsidian,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppTheme.electricBlue.withValues(alpha: 0.5),
+                        width: 1.3,
+                      ),
+                    ),
+                    child: Text(
+                      _userInitials(),
+                      style: const TextStyle(
+                        color: AppTheme.pureWhite,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                 ),
               ),

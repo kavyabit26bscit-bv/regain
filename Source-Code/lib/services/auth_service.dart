@@ -304,4 +304,33 @@ class AuthService {
     await prefs.remove(AppConstants.storageActiveSessionKey);
     await prefs.setBool(AppConstants.storageGuestModeKey, false);
   }
+
+  Future<AuthResult> updateProfileName({
+    required String email,
+    required String fullName,
+  }) async {
+    final cleanName = fullName.trim();
+    if (cleanName.length < 2) {
+      return const AuthResult(
+        success: false,
+        message: 'Name must be at least 2 characters long.',
+      );
+    }
+    final cleanEmail = _normalizeEmail(email);
+    final accounts = await _loadAccounts();
+    final index = accounts.indexWhere((item) => item.email == cleanEmail);
+    if (index == -1) {
+      return const AuthResult(
+        success: false,
+        message: 'Active account not found.',
+      );
+    }
+    accounts[index] = accounts[index].copyWith(fullName: cleanName);
+    await _saveAccounts(accounts);
+    return AuthResult(
+      success: true,
+      message: 'Profile name updated.',
+      account: accounts[index],
+    );
+  }
 }

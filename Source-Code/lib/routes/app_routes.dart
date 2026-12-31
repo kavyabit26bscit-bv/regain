@@ -7,6 +7,7 @@ import '../screens/case_detail_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/official_links_screen.dart';
 import '../screens/problem_instructions_screen.dart';
+import '../screens/profile_screen.dart';
 import '../screens/recovery_history_screen.dart';
 import '../screens/security_tips_screen.dart';
 
@@ -84,6 +85,21 @@ abstract final class AppRoutes {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NotificationsScreen(
+          controller: controller,
+          onResumeWizard: onResumeWizard,
+        ),
+      ),
+    );
+  }
+
+  static Future<void> openProfile(
+    BuildContext context, {
+    required RegainIdController controller,
+    required VoidCallback onResumeWizard,
+  }) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileScreen(
           controller: controller,
           onResumeWizard: onResumeWizard,
         ),

@@ -395,6 +395,11 @@ class _GuideScreenState extends State<GuideScreen> {
                   const SizedBox(height: 6),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    onTap: () => AppRoutes.openProfile(
+                      context,
+                      controller: widget.controller,
+                      onResumeWizard: () {},
+                    ),
                     leading: CircleAvatar(
                       backgroundColor: colors.primaryContainer,
                       child: Icon(

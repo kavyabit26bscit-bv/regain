@@ -312,6 +312,25 @@ class RegainIdController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<AuthResult> updateProfileName(String fullName) async {
+    if (_currentUser == null) {
+      return const AuthResult(
+        success: false,
+        message: 'Sign in with a local account to edit your name.',
+      );
+    }
+    final result = await _auth.updateProfileName(
+      email: _currentUser!.email,
+      fullName: fullName,
+    );
+    if (result.success) {
+      _currentUser = result.account;
+      await _recordSaved();
+      notifyListeners();
+    }
+    return result;
+  }
+
   Future<void> completeOnboarding() async {
     if (_hasCompletedOnboarding) {
       return;

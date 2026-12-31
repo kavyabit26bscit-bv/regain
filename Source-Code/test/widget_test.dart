@@ -334,6 +334,10 @@ void main() {
       password: 'NewPassword456',
     );
     expect(goodLogin.success, isTrue);
+
+    final renamed = await controller.updateProfileName('Kavya Updated');
+    expect(renamed.success, isTrue);
+    expect(controller.currentUser?.fullName, 'Kavya Updated');
   });
 
   testWidgets('RegainID app shell renders all four navigation destinations',
