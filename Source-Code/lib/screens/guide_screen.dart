@@ -176,6 +176,36 @@ class _GuideScreenState extends State<GuideScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.primaryContainer,
+                child: Icon(
+                  Icons.history_rounded,
+                  color: colors.primary,
+                ),
+              ),
+              title: Text(
+                'Recovery History',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              subtitle: Text(
+                '${widget.controller.cases.length} tracked case${widget.controller.cases.length == 1 ? '' : 's'} & activity log',
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: colors.primary,
+              ),
+              onTap: () => AppRoutes.openRecoveryHistory(
+                context,
+                controller: widget.controller,
+              ),
+            ),
+          ),
           const SizedBox(height: 18),
           Text(
             'Playbook & safety',

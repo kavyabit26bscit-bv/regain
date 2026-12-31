@@ -81,6 +81,14 @@ class _CasesScreenState extends State<CasesScreen> {
         title: const Text('Recovery Cases'),
         actions: [
           IconButton(
+            tooltip: 'Recovery history',
+            onPressed: () => AppRoutes.openRecoveryHistory(
+              context,
+              controller: widget.controller,
+            ),
+            icon: const Icon(Icons.history_rounded),
+          ),
+          IconButton(
             tooltip: 'New recovery case',
             onPressed: widget.onStartRecovery,
             icon: const Icon(Icons.add_circle_outline_rounded),

@@ -348,6 +348,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Recovery Cases'), findsOneWidget);
 
+    await tester.tap(find.byTooltip('Recovery history'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recovery History'), findsOneWidget);
+    expect(find.text('Activity log'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Guide'));
     await tester.pumpAndSettle();
     expect(find.text('Recovery Guide'), findsOneWidget);
